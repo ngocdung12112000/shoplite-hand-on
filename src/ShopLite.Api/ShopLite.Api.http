@@ -1,0 +1,19 @@
+@host = http://localhost:5226
+
+### List products
+GET {{host}}/products
+Accept: application/json
+
+### Create a product
+POST {{host}}/products
+Content-Type: application/json
+
+{
+  "name": "Keyboard",
+  "price": 49.90,
+  "stock": 10
+}
+
+### Get one product (paste an id from the create response)
+GET {{host}}/products/00000000-0000-0000-0000-000000000000
+Accept: application/json
