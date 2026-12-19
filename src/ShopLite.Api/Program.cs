@@ -1,4 +1,5 @@
 using ShopLite.Api.Endpoints;
+using ShopLite.Api.ErrorHandling;
 using ShopLite.Application.Products;
 using ShopLite.Infrastructure.Products;
 
@@ -8,13 +9,24 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Error handling: ProblemDetails for every error response, and our exception-to-status mapping.
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 // Singleton: the in-memory store must outlive a single request.
 // Day 4 switches this to a scoped EF Core repository (one per request).
 builder.Services.AddSingleton<IProductRepository, InMemoryProductRepository>();
 
 var app = builder.Build();
 
-// --- Request pipeline (middleware order matters; Day 2 goes deeper) ---
+// --- Request pipeline (middleware order matters) ---
+
+// First, so it wraps everything after it and catches exceptions from any later middleware or endpoint.
+app.UseExceptionHandler();
+
+// Gives error responses that have no body (e.g. a bare 404 or 405) a ProblemDetails body.
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
