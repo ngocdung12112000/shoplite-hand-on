@@ -35,6 +35,9 @@ public sealed class Product
         Stock += quantity;
     }
 
+    // A question, not a change: lets a caller check every product first and change stock afterwards.
+    public bool HasStock(int quantity) => Stock >= quantity;
+
     private static void EnsurePositive(int quantity)
     {
         if (quantity <= 0) throw new DomainException("Quantity must be greater than 0.");
