@@ -1,0 +1,67 @@
+using ShopLite.Domain;
+using ShopLite.Domain.Products;
+
+namespace ShopLite.UnitTests.Domain;
+
+public class ProductTests
+{
+    // Business rule 1: a product's price must be above 0.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Create_WhenPriceIsZeroOrNegative_Throws(decimal price)
+    {
+        // Arrange
+        var create = () => new Product("Keyboard", price, 10);
+
+        // Act + Assert
+        Assert.Throws<DomainException>(create);
+    }
+
+    // Business rule 1: a product's stock is 0 or more.
+    [Fact]
+    public void Create_WhenStockIsNegative_Throws()
+    {
+        // Arrange
+        var create = () => new Product("Keyboard", 49.90m, -1);
+
+        // Act + Assert
+        Assert.Throws<DomainException>(create);
+    }
+
+    [Fact]
+    public void Create_WithValidData_SetsProperties()
+    {
+        // Act
+        var product = new Product("Keyboard", 49.90m, 10);
+
+        // Assert
+        Assert.Equal("Keyboard", product.Name);
+        Assert.Equal(49.90m, product.Price);
+        Assert.Equal(10, product.Stock);
+    }
+
+    [Fact]
+    public void RemoveStock_ReducesStock()
+    {
+        // Arrange
+        var product = new Product("Keyboard", 49.90m, 10);
+
+        // Act
+        product.RemoveStock(3);
+
+        // Assert
+        Assert.Equal(7, product.Stock);
+    }
+
+    [Fact]
+    public void RemoveStock_WhenQuantityAboveRemainingStock_Throws()
+    {
+        // Arrange: 10 in stock, 6 removed, so 4 remain
+        var product = new Product("Keyboard", 49.90m, 10);
+        product.RemoveStock(6);
+
+        // Act + Assert: asking for 6 more must fail, only 4 are left
+        Assert.Throws<DomainException>(() => product.RemoveStock(6));
+    }
+}
