@@ -77,19 +77,19 @@ Run the API after each step and test it from Swagger or `ShopLite.Api.http`. Com
 
 ### Step 5: Structured logging
 
-- [ ] Inject `ILogger` into the product endpoints and log with message templates:
+- [x] Inject `ILogger` into the product endpoints and log with message templates:
   - `"Product {ProductId} created with price {Price}"`
   - `"Product {ProductId} not found"` (Warning level)
-- [ ] Log each request (method, path, status code, duration). Use `app.UseHttpLogging()` with `AddHttpLogging(...)`, or write a small middleware of your own (good practice for the pipeline topic).
-- [ ] Turn on the JSON console logger in Development (`builder.Logging.AddJsonConsole()`) and check that `ProductId` appears as its own field.
-- [ ] Set log levels in `appsettings.json` (e.g. `Microsoft.AspNetCore` at `Warning` to cut noise).
+- [x] Log each request (method, path, status code, duration). Use `app.UseHttpLogging()` with `AddHttpLogging(...)`, or write a small middleware of your own (good practice for the pipeline topic).
+- [x] Turn on the JSON console logger in Development (`builder.Logging.AddJsonConsole()`) and check that `ProductId` appears as its own field.
+- [x] Set log levels in `appsettings.json` (e.g. `Microsoft.AspNetCore` at `Warning` to cut noise).
 
 ### Step 6: Wrap up
 
-- [ ] `dotnet build`: 0 warnings, 0 errors.
-- [ ] Update `ShopLite.Api.http` with a bad request, a 404 request and `/health`.
-- [ ] Commit with a Conventional Commit message, e.g. `feat: ProblemDetails errors, options, health checks and structured logging`.
-- [ ] In the plan, set Day 2 to **Done** and tick its build checklist.
+- [x] `dotnet build`: 0 warnings, 0 errors.
+- [x] Update `ShopLite.Api.http` with a bad request, a 404 request and `/health`.
+- [x] Commit with a Conventional Commit message, e.g. `feat: ProblemDetails errors, options, health checks and structured logging`.
+- [x] In the plan, set Day 2 to **Done** and tick its build checklist.
 - [ ] Post the daily update in the team channel.
 
 ---

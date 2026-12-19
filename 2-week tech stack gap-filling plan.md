@@ -17,7 +17,7 @@ Week 1 covers the code: .NET, testing, data and cache. Week 2 covers how the tea
 | Day | Topic | ShopLite deliverable by end of day | Status |
 | --- | --- | --- | --- |
 | 1 | .NET 8 and modern C# | Solution skeleton, Products endpoints, runs locally | Done (11 Dec) |
-| 2 | ASP.NET Core in depth | Middleware, ProblemDetails errors, health checks, config and options | Not started |
+| 2 | ASP.NET Core in depth | Middleware, ProblemDetails errors, health checks, config and options | Done (19 Dec) |
 | 3 | TDD | Order domain built test-first, 15+ unit tests green | Not started |
 | 4 | SQL Server and EF Core | Data in SQL Server via EF Core migrations, one transaction | Not started |
 | 5 | Redis | Cache-aside for products, invalidation on change | Not started |
@@ -85,10 +85,10 @@ The stack matches what the project named: .NET 8, EF Core 8, xUnit, Reqnroll (th
 
 **Build:**
 
-- [ ] Map `DomainException` to HTTP 400 and `NotFoundException` to 404 with ProblemDetails.
-- [ ] Bind a `DiscountOptions` section (`Enabled`, `Threshold`, `Percent`) from `appsettings.json`.
-- [ ] Add `/health` and request logging with structured fields (`ProductId`, `OrderId`).
-- [ ] Add input validation for `POST /products`.
+- [x] Map `DomainException` to HTTP 400 and `NotFoundException` to 404 with ProblemDetails.
+- [x] Bind a `DiscountOptions` section (`Enabled`, `Threshold`, `Percent`) from `appsettings.json`.
+- [x] Add `/health` and request logging with structured fields (`ProductId`, `OrderId`).
+- [x] Add input validation for `POST /products`.
 
 **Done when:** a bad request returns a ProblemDetails JSON body, and logs show structured fields.
 
