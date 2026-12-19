@@ -96,12 +96,43 @@ Run the API after each step and test it from Swagger or `ShopLite.Api.http`. Com
 
 ## Check yourself
 
-You've finished Day 2 when you can answer these without looking:
+You've finished Day 2 when you can answer these without looking. Cover the answers below and test yourself.
 
-1. What happens if `UseExceptionHandler()` is placed after `MapProductEndpoints()`?
-2. What is the difference between `IOptions<T>`, `IOptionsSnapshot<T>` and `IOptionsMonitor<T>`? Which one can a singleton use?
-3. Config has `Discount:Enabled = false` in `appsettings.json` and `Discount__Enabled=true` as an environment variable. Which wins, and why?
-4. Why write `logger.LogInformation("Created {ProductId}", id)` instead of `$"Created {id}"`?
-5. What fields does a ProblemDetails body have, and which one should never leak details in Production?
-6. Why validate options at startup instead of when they're first used?
-7. What is the difference between a liveness check and a readiness check?
+### 1. What happens if `UseExceptionHandler()` is placed after other middleware?
+
+The handler only catches exceptions thrown by middleware registered **after** it. Everything before it is unprotected. That is why it sits near the top of the pipeline, with only `RequestLoggingMiddleware` before it.
+
+Note: in minimal APIs the order of `Map*` calls against `Use*` calls does not matter, because ASP.NET Core adds the endpoint middleware at the end of the pipeline automatically. So moving the handler below `MapProductEndpoints()` would not break it. Moving it below `UseSwagger()` or a custom middleware would.
+
+### 2. `IOptions<T>`, `IOptionsSnapshot<T>` and `IOptionsMonitor<T>`
+
+| | Lifetime | When the value is read | Can a singleton use it? |
+| --- | --- | --- | --- |
+| `IOptions<T>` | Singleton | Once, at startup. It never changes. | Yes |
+| `IOptionsSnapshot<T>` | Scoped | Again on each request, so it sees config changes | **No**, a singleton cannot depend on a scoped service |
+| `IOptionsMonitor<T>` | Singleton | Always current (`CurrentValue`), with an `OnChange` callback | Yes |
+
+For a live-changing value inside a singleton, use `IOptionsMonitor<T>`.
+
+### 3. `Discount:Enabled` in the JSON file vs the environment variable
+
+The **environment variable wins**. Config providers load in order and later ones override earlier ones: `appsettings.json`, then `appsettings.{Environment}.json`, then user secrets, then environment variables, then the command line. The `__` in `Discount__Enabled` becomes the `:` section separator. Tested on Day 2: `Discount__Enabled=true` gave `enabled: true`, while `threshold` still came from the file.
+
+### 4. `LogInformation("Created {ProductId}", id)` vs `$"Created {id}"`
+
+The template keeps `ProductId` as its own **named field**. The JSON log output showed `"ProductId": "d270961e-..."`, and Application Insights can query by that field on Day 10. An interpolated string is only text: you cannot filter by id, and the message is no longer constant, so identical events cannot be grouped. Interpolation also builds the string even when the log level is off, while a template defers the work.
+
+### 5. ProblemDetails fields
+
+`type`, `title`, `status`, `detail` and `instance`, plus extension fields such as `errors` (validation) or `traceId`. The risky one is **`detail`**: an exception message or stack trace could leak SQL, paths or connection names. That is why `GlobalExceptionHandler` sets `detail` to `null` for a 500 in Production.
+
+### 6. Validating options at startup
+
+**Fail fast.** Without `ValidateOnStart()`, a bad value like `Percent: 150` stays hidden until the first request that reads it, possibly hours after deploying. With it, the app refuses to start and the error names the setting, so a deployment with bad config never takes traffic.
+
+### 7. Liveness vs readiness
+
+- **Liveness:** is the process alive and not frozen? If it fails, restart it. It should not check dependencies, or a database outage would restart every instance for no reason.
+- **Readiness:** can it do real work right now, with SQL Server and Redis reachable? If it fails, stop sending it traffic, but do not restart it.
+
+Today `/health` has no checks, so it is effectively liveness. Once the SQL Server and Redis checks are added (Days 4 and 5) it becomes readiness. A real setup often uses two endpoints, for example `/health/live` and `/health/ready`.
