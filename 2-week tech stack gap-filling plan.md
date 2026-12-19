@@ -18,7 +18,7 @@ Week 1 covers the code: .NET, testing, data and cache. Week 2 covers how the tea
 | --- | --- | --- | --- |
 | 1 | .NET 8 and modern C# | Solution skeleton, Products endpoints, runs locally | Done (11 Dec) |
 | 2 | ASP.NET Core in depth | Middleware, ProblemDetails errors, health checks, config and options | Done (19 Dec) |
-| 3 | TDD | Order domain built test-first, 15+ unit tests green | Not started |
+| 3 | TDD | Order domain built test-first, 15+ unit tests green | Done (19 Dec) |
 | 4 | SQL Server and EF Core | Data in SQL Server via EF Core migrations, one transaction | Not started |
 | 5 | Redis | Cache-aside for products, invalidation on change | Not started |
 | 6 | BDD | 3 Gherkin scenarios for ordering, run in CI-ready tests | Not started |
@@ -98,11 +98,11 @@ The stack matches what the project named: .NET 8, EF Core 8, xUnit, Reqnroll (th
 
 **Build (write each test before the code):**
 
-- [ ] `Product`: rejects a price of 0 or less; `RemoveStock` fails above the current stock.
-- [ ] `Order`: needs at least 1 line; computes subtotal and total; cannot be placed twice; cancel works once.
-- [ ] `ThresholdDiscountPolicy`: 0 below the threshold, 10% at or above it, 0 when the flag is off.
-- [ ] `PlaceOrderHandler` with fake repositories: unknown product gives 404; success saves once.
-- [ ] Run `dotnet test --collect:"XPlat Code Coverage"` and aim for 80% or more on Domain.
+- [x] `Product`: rejects a price of 0 or less; `RemoveStock` fails above the current stock.
+- [x] `Order`: needs at least 1 line; computes subtotal and total; cannot be placed twice; cancel works once.
+- [x] `ThresholdDiscountPolicy`: 0 below the threshold, 10% at or above it, 0 when the flag is off.
+- [x] `PlaceOrderHandler` with fake repositories: unknown product gives 404; success saves once.
+- [x] Run `dotnet test --collect:"XPlat Code Coverage"` and aim for 80% or more on Domain.
 
 **Done when:** 15+ unit tests pass, and each git commit shows the test before the code.
 

@@ -65,8 +65,8 @@ Today `Product` accepts anything. Business rule 1: a price above 0, a stock of 0
 | 7 | `RemoveStock_WhenQuantityIsZeroOrNegative_Throws` | |
 | 8 | `AddStock_IncreasesStock` | needed to put stock back on cancel |
 
-- [ ] Write the tests one at a time, red then green.
-- [ ] Refactor: `Product` currently uses a primary constructor, which makes validation awkward. Decide whether to switch to a normal constructor or a static factory (`Product.Create`) once the first validation test is green.
+- [x] Write the tests one at a time, red then green.
+- [x] Refactor: `Product` currently uses a primary constructor, which makes validation awkward. Decide whether to switch to a normal constructor or a static factory (`Product.Create`) once the first validation test is green.
 
 ### Step 2: `Order` and `OrderLine` (Domain)
 
@@ -89,8 +89,8 @@ Business rules 2 and 5. Suggested shape (you decide the details):
 | 8 | `Cancel_WhenAlreadyCancelled_Throws` | rule: cancel works once |
 | 9 | `Cancel_WhenNotPlaced_Throws` | |
 
-- [ ] Write the tests one at a time, red then green.
-- [ ] Decide how the discount reaches the order. A clean option: an `IDiscountPolicy` interface in Domain with `decimal Calculate(decimal subtotal)`, and `Order.Place(IDiscountPolicy policy)`. In the order tests use a fake or an NSubstitute stub for the policy.
+- [x] Write the tests one at a time, red then green.
+- [x] Decide how the discount reaches the order. A clean option: an `IDiscountPolicy` interface in Domain with `decimal Calculate(decimal subtotal)`, and `Order.Place(IDiscountPolicy policy)`. In the order tests use a fake or an NSubstitute stub for the policy.
 
 ### Step 3: `ThresholdDiscountPolicy` (Application)
 
@@ -105,8 +105,8 @@ Business rule 4. It uses the `DiscountOptions` you bound on Day 2 (`Enabled`, `T
 | 5 | `Calculate_UsesConfiguredPercent` | 25% of 200 gives 50.00 |
 | 6 | `Calculate_RoundsToTwoDecimals` | pick an input that needs rounding, and decide the rounding rule |
 
-- [ ] Put cases 2, 3 and 4 in one `[Theory]` with `[InlineData]`. They still count as separate cases.
-- [ ] Think about money: use `decimal`, never `double`.
+- [x] Put cases 2, 3 and 4 in one `[Theory]` with `[InlineData]`. They still count as separate cases.
+- [x] Think about money: use `decimal`, never `double`.
 
 ### Step 4: `PlaceOrderHandler` with fakes (Application)
 
@@ -128,22 +128,22 @@ You need a new `IOrderRepository` (for example `AddAsync(Order)`) in Application
 | 5 | `Handle_UsesUnitPriceFromProduct` | |
 | 6 | `Handle_WhenSubtotalReachesThreshold_AppliesDiscount` | |
 
-- [ ] Write a **hand-made fake** `FakeProductRepository` in the test project (a dictionary), and use **NSubstitute** for `IOrderRepository`. Notice when each one feels right: state vs behaviour.
-- [ ] Write the tests one at a time, red then green.
+- [x] Write a **hand-made fake** `FakeProductRepository` in the test project (a dictionary), and use **NSubstitute** for `IOrderRepository`. Notice when each one feels right: state vs behaviour.
+- [x] Write the tests one at a time, red then green.
 
 ### Step 5: Coverage
 
-- [ ] Run `dotnet test --collect:"XPlat Code Coverage"`. The raw report is a `coverage.cobertura.xml` file under `TestResults/`.
-- [ ] Install a report tool to read it: `dotnet tool install -g dotnet-reportgenerator-globaltool`.
-- [ ] Generate a summary: `reportgenerator -reports:"tests/ShopLite.UnitTests/TestResults/**/coverage.cobertura.xml" -targetdir:coverage -reporttypes:TextSummary;Html -assemblyfilters:+ShopLite.Domain`.
-- [ ] Open the summary or `coverage/index.html`. Domain should be at **80% or more**. Look at the red lines in the HTML report: are they missing tests or code you do not need?
-- [ ] Make sure `TestResults/` and `coverage/` are not committed (check `.gitignore` and `git status`).
+- [x] Run `dotnet test --collect:"XPlat Code Coverage"`. The raw report is a `coverage.cobertura.xml` file under `TestResults/`.
+- [x] Install a report tool to read it: `dotnet tool install -g dotnet-reportgenerator-globaltool`.
+- [x] Generate a summary: `reportgenerator -reports:"tests/ShopLite.UnitTests/TestResults/**/coverage.cobertura.xml" -targetdir:coverage -reporttypes:TextSummary;Html -assemblyfilters:+ShopLite.Domain`.
+- [x] Open the summary or `coverage/index.html`. Domain should be at **80% or more**. Look at the red lines in the HTML report: are they missing tests or code you do not need?
+- [x] Make sure `TestResults/` and `coverage/` are not committed (check `.gitignore` and `git status`).
 
 ### Step 6: Wrap up
 
-- [ ] `dotnet build`: 0 warnings, 0 errors. `dotnet test`: all green, 15 or more tests.
-- [ ] `git log --oneline` shows tests before the code for each rule.
-- [ ] In the main plan, set Day 3 to **Done** and tick its build checklist.
+- [x] `dotnet build`: 0 warnings, 0 errors. `dotnet test`: all green, 15 or more tests.
+- [x] `git log --oneline` shows tests before the code for each rule.
+- [x] In the main plan, set Day 3 to **Done** and tick its build checklist.
 - [ ] Post the daily update in the team channel.
 
 ---
