@@ -79,6 +79,20 @@ public class ProductTests
         Assert.Equal(0, product.Stock);
     }
 
+    // Lets a caller check first and change later (PlaceOrderHandler checks every product before touching any).
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(10, true)]   // exactly the stock: allowed
+    [InlineData(11, false)]
+    public void HasStock_ComparesQuantityWithCurrentStock(int quantity, bool expected)
+    {
+        // Arrange
+        var product = new Product("Keyboard", 49.90m, 10);
+
+        // Act + Assert
+        Assert.Equal(expected, product.HasStock(quantity));
+    }
+
     [Fact]
     public void AddStock_IncreasesStock()
     {
