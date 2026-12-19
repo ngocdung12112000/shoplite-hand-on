@@ -50,12 +50,12 @@ Run the API after each step and test it from Swagger or `ShopLite.Api.http`. Com
 
 .NET 8 minimal APIs do not validate request bodies by themselves (.NET 10 does). Pick one approach:
 
-- [ ] **Option A (recommended for today):** check the request in the endpoint and return `TypedResults.ValidationProblem(errors)`:
+- [x] **Option A (recommended for today):** check the request in the endpoint and return `TypedResults.ValidationProblem(errors)`:
   - `Name` is required and at most 100 characters
   - `Price` is above 0
   - `Stock` is 0 or more
-- [ ] **Option B (if the team uses it):** FluentValidation with an endpoint filter.
-- [ ] Test: `POST /products` with `{"name":"","price":0,"stock":-1}` returns **400** with all 3 errors in the `errors` field.
+- [ ] **Option B (skipped, alternative to A):** FluentValidation with an endpoint filter.
+- [x] Test: `POST /products` with `{"name":"","price":0,"stock":-1}` returns **400** with all 3 errors in the `errors` field.
 
 ### Step 3: `DiscountOptions` from configuration
 

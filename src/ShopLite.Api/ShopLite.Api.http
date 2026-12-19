@@ -17,3 +17,23 @@ Content-Type: application/json
 ### Get one product (paste an id from the create response)
 GET {{host}}/products/00000000-0000-0000-0000-000000000000
 Accept: application/json
+
+### Create a product with invalid data (expect 400 with 3 errors)
+POST {{host}}/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": 0,
+  "stock": -1
+}
+
+### Create a product with a name over 100 characters (expect 400)
+POST {{host}}/products
+Content-Type: application/json
+
+{
+  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "price": 10,
+  "stock": 1
+}
