@@ -59,18 +59,24 @@ public static class ProductEndpoints
         return TypedResults.Ok(products.Select(ProductResponse.From).ToList());
     }
 
+    // ILogger<T> needs a non-static type, and this class is static, so the logger comes from the factory.
+    // The category (the logger's name) is then the full class name, e.g. ShopLite.Api.Endpoints.ProductEndpoints.
     private static async Task<Results<Ok<ProductResponse>, NotFound>> GetProduct(
-        Guid id, IProductRepository repository, CancellationToken ct)
+        Guid id, IProductRepository repository, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         // Pattern matching: "is { } product" means "is not null, and name it product".
-        return await repository.GetAsync(id, ct) is { } product
-            ? TypedResults.Ok(ProductResponse.From(product))
-            : TypedResults.NotFound();
+        if (await repository.GetAsync(id, ct) is { } product)
+            return TypedResults.Ok(ProductResponse.From(product));
+
+        // Message template: {ProductId} becomes a named field, not just text inside a sentence.
+        loggerFactory.CreateLogger(typeof(ProductEndpoints))
+            .LogWarning("Product {ProductId} not found", id);
+        return TypedResults.NotFound();
     }
 
     // Two possible results, so the return type is Results<A, B>. Swagger documents both.
     private static async Task<Results<CreatedAtRoute<ProductResponse>, ValidationProblem>> CreateProduct(
-        CreateProductRequest request, IProductRepository repository, CancellationToken ct)
+        CreateProductRequest request, IProductRepository repository, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var errors = request.Validate();
         if (errors.Count > 0)
@@ -78,6 +84,9 @@ public static class ProductEndpoints
 
         var product = new Product(request.Name, request.Price, request.Stock);
         await repository.AddAsync(product, ct);
+
+        loggerFactory.CreateLogger(typeof(ProductEndpoints))
+            .LogInformation("Product {ProductId} created with price {Price}", product.Id, product.Price);
 
         return TypedResults.CreatedAtRoute(
             ProductResponse.From(product), "GetProduct", new { id = product.Id });
