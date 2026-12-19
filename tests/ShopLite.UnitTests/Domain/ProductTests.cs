@@ -64,4 +64,55 @@ public class ProductTests
         // Act + Assert: asking for 6 more must fail, only 4 are left
         Assert.Throws<DomainException>(() => product.RemoveStock(6));
     }
+
+    // Boundary: removing exactly what is in stock is allowed and leaves 0.
+    [Fact]
+    public void RemoveStock_WhenQuantityEqualsStock_LeavesZero()
+    {
+        // Arrange
+        var product = new Product("Keyboard", 49.90m, 10);
+
+        // Act
+        product.RemoveStock(10);
+
+        // Assert
+        Assert.Equal(0, product.Stock);
+    }
+
+    [Fact]
+    public void AddStock_IncreasesStock()
+    {
+        // Arrange
+        var product = new Product("Keyboard", 49.90m, 10);
+
+        // Act
+        product.AddStock(5);
+
+        // Assert
+        Assert.Equal(15, product.Stock);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void AddStock_WhenQuantityIsZeroOrNegative_Throws(int quantity)
+    {
+        // Arrange
+        var product = new Product("Keyboard", 49.90m, 10);
+
+        // Act + Assert
+        Assert.Throws<DomainException>(() => product.AddStock(quantity));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void RemoveStock_WhenQuantityIsZeroOrNegative_Throws(int quantity)
+    {
+        // Arrange
+        var product = new Product("Keyboard", 49.90m, 10);
+
+        // Act + Assert
+        Assert.Throws<DomainException>(() => product.RemoveStock(quantity));
+    }
 }
