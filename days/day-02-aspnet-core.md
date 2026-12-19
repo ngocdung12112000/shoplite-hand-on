@@ -71,9 +71,9 @@ Run the API after each step and test it from Swagger or `ShopLite.Api.http`. Com
 
 ### Step 4: Health checks
 
-- [ ] Add `builder.Services.AddHealthChecks()` and `app.MapHealthChecks("/health")`.
-- [ ] Test: `GET /health` returns `200 Healthy`.
-- [ ] Note for later: SQL Server is added on Day 4 and Redis on Day 5.
+- [x] Add `builder.Services.AddHealthChecks()` and `app.MapHealthChecks("/health")`.
+- [x] Test: `GET /health` returns `200 Healthy`.
+- [x] Note for later: SQL Server is added on Day 4 and Redis on Day 5.
 
 ### Step 5: Structured logging
 

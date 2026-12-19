@@ -37,3 +37,9 @@ Content-Type: application/json
   "price": 10,
   "stock": 1
 }
+
+### Health check (expect 200 Healthy)
+GET {{host}}/health
+
+### Unknown route (expect 404 ProblemDetails)
+GET {{host}}/nope

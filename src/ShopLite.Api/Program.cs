@@ -21,6 +21,10 @@ builder.Services.AddOptions<DiscountOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+// Health checks: no checks registered yet, so /health only proves the app is up and can answer.
+// Day 4 adds a SQL Server check and Day 5 a Redis check; those make it a real readiness probe.
+builder.Services.AddHealthChecks();
+
 // Singleton: the in-memory store must outlive a single request.
 // Day 4 switches this to a scoped EF Core repository (one per request).
 builder.Services.AddSingleton<IProductRepository, InMemoryProductRepository>();
@@ -44,6 +48,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapProductEndpoints();
+app.MapHealthChecks("/health");
 app.Run();
 
 // Lets the acceptance tests (Day 6) start the API with WebApplicationFactory<Program>.
