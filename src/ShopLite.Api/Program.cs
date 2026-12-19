@@ -1,5 +1,6 @@
 using ShopLite.Api.Endpoints;
 using ShopLite.Api.ErrorHandling;
+using ShopLite.Application.Discounts;
 using ShopLite.Application.Products;
 using ShopLite.Infrastructure.Products;
 
@@ -12,6 +13,13 @@ builder.Services.AddSwaggerGen();
 // Error handling: ProblemDetails for every error response, and our exception-to-status mapping.
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// Options pattern: strongly typed settings from the "Discount" config section.
+// ValidateOnStart makes a bad value fail when the app starts, not on the first request that uses it.
+builder.Services.AddOptions<DiscountOptions>()
+    .BindConfiguration(DiscountOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 // Singleton: the in-memory store must outlive a single request.
 // Day 4 switches this to a scoped EF Core repository (one per request).
@@ -36,7 +44,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapProductEndpoints();
-
 app.Run();
 
 // Lets the acceptance tests (Day 6) start the API with WebApplicationFactory<Program>.

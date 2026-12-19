@@ -59,15 +59,15 @@ Run the API after each step and test it from Swagger or `ShopLite.Api.http`. Com
 
 ### Step 3: `DiscountOptions` from configuration
 
-- [ ] Add a `DiscountOptions` class with `Enabled` (bool), `Threshold` (decimal) and `Percent` (decimal), plus `const string SectionName = "Discount"`.
-- [ ] Add the section to `appsettings.json`:
+- [x] Add a `DiscountOptions` class with `Enabled` (bool), `Threshold` (decimal) and `Percent` (decimal), plus `const string SectionName = "Discount"`.
+- [x] Add the section to `appsettings.json`:
   ```json
   "Discount": { "Enabled": false, "Threshold": 100, "Percent": 10 }
   ```
-- [ ] Bind it with `builder.Services.AddOptions<DiscountOptions>().BindConfiguration("Discount").ValidateDataAnnotations().ValidateOnStart()`.
-- [ ] Add rules: `Threshold` > 0, `Percent` between 0 and 100.
-- [ ] Test: set `Percent` to 150 in `appsettings.Development.json`. The app must **fail at startup**. Then set it back.
-- [ ] Test: override a value with an environment variable (`Discount__Enabled=true`) and check that it wins.
+- [x] Bind it with `builder.Services.AddOptions<DiscountOptions>().BindConfiguration("Discount").ValidateDataAnnotations().ValidateOnStart()`.
+- [x] Add rules: `Threshold` > 0, `Percent` between 0 and 100.
+- [x] Test: set `Percent` to 150 in `appsettings.Development.json`. The app must **fail at startup**. Then set it back.
+- [x] Test: override a value with an environment variable (`Discount__Enabled=true`) and check that it wins.
 
 ### Step 4: Health checks
 
