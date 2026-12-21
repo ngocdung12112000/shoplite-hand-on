@@ -55,10 +55,10 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 ### Step 1: SQL Server in Docker
 
-- [ ] Create `docker-compose.yml` at the repo root with one service: image `mcr.microsoft.com/mssql/server:2022-latest`, `ACCEPT_EULA=Y`, a strong `MSSQL_SA_PASSWORD`, port `1433:1433`, and a **named volume** on `/var/opt/mssql` (without it, the data dies with the container).
-- [ ] Keep the password out of git: put it in a `.env` file (already in `.gitignore`) and reference it as `${MSSQL_SA_PASSWORD}` in the compose file. Commit a `.env.example` with a placeholder instead.
+- [x] Create `docker-compose.yml` at the repo root with one service: image `mcr.microsoft.com/mssql/server:2022-latest`, `ACCEPT_EULA=Y`, a strong `MSSQL_SA_PASSWORD`, port `1433:1433`, and a **named volume** on `/var/opt/mssql` (without it, the data dies with the container).
+- [x] Keep the password out of git: put it in a `.env` file (already in `.gitignore`) and reference it as `${MSSQL_SA_PASSWORD}` in the compose file. Commit a `.env.example` with a placeholder instead.
 - [ ] `docker compose up -d`, then connect with your SQL client (`localhost,1433`, user `sa`).
-- [ ] Prove the volume works: `docker compose down`, then `up -d` again, and check that the server still starts cleanly. (You will test data survival properly in Step 5.)
+- [x] Prove the volume works: `docker compose down`, then `up -d` again, and check that the server still starts cleanly. (You will test data survival properly in Step 5.)
 
 ### Step 2: One transaction for Place Order (test-first)
 
