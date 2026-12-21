@@ -58,6 +58,15 @@ builder.Services.AddScoped<PlaceOrderHandler>();
 
 var app = builder.Build();
 
+// Development only: bring the local database up to date at startup, so a fresh clone just works.
+// Never in Production: several app instances could run migrations at once, and the app's login
+// should not be allowed to change the schema. Day 9 runs migrations as a pipeline step instead.
+if (app.Environment.IsDevelopment())
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<ShopDbContext>().Database.MigrateAsync();
+}
+
 // --- Request pipeline (middleware order matters) ---
 
 // Outermost, so it sees the FINAL status code: when an endpoint throws, UseExceptionHandler below

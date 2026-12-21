@@ -88,12 +88,12 @@ Right now the handler calls `IOrderRepository.AddAsync` and changes the products
 
 ### Step 5: Migrations
 
-- [ ] `dotnet ef migrations add Initial --project src/ShopLite.Infrastructure --startup-project src/ShopLite.Api`.
-- [ ] **Read the generated migration.** Check the column types (`decimal(18,2)`, not `decimal(18,0)` or a warning), the foreign key from lines to orders, and `ON DELETE CASCADE`.
-- [ ] `dotnet ef database update` (same two project arguments).
+- [x] `dotnet ef migrations add Initial --project src/ShopLite.Infrastructure --startup-project src/ShopLite.Api`.
+- [x] **Read the generated migration.** Check the column types (`decimal(18,2)`, not `decimal(18,0)` or a warning), the foreign key from lines to orders, and `ON DELETE CASCADE`.
+- [x] `dotnet ef database update` (same two project arguments).
 - [ ] Open the tables in your SQL client and look at `Products`, `Orders`, the lines table and `__EFMigrationsHistory`.
-- [ ] In Development only, apply migrations at startup (`Database.MigrateAsync()`). In production they run as a pipeline step (Day 9), never from the app.
-- [ ] **Survival test:** create a product through the API, stop the API, start it again, and `GET /products`. The product must still be there.
+- [x] In Development only, apply migrations at startup (`Database.MigrateAsync()`). In production they run as a pipeline step (Day 9), never from the app.
+- [x] **Survival test:** create a product through the API, stop the API, start it again, and `GET /products`. The product must still be there.
 
 ### Step 6: Order endpoints
 
