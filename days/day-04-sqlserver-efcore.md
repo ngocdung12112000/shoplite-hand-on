@@ -97,11 +97,11 @@ Right now the handler calls `IOrderRepository.AddAsync` and changes the products
 
 ### Step 6: Order endpoints
 
-- [ ] `POST /orders` takes a customer id and a list of (product id, quantity), calls the handler, and returns `201` with the order. The handler's `NotFoundException` and `DomainException` already map to 404 and 400.
-- [ ] `GET /orders/{id}`: read with `AsNoTracking()` and load the lines in the **same query** (`Include`), so it is not an N+1. Return `404` if missing.
-- [ ] Check the **shape** of the request in the endpoint (as on Day 2) and leave business rules to the Domain.
-- [ ] Log with structured fields, for example `"Order {OrderId} placed for customer {CustomerId}, total {Total}"`.
-- [ ] Add examples to `ShopLite.Api.http`: create a product, place an order, get the order, order too much.
+- [x] `POST /orders` takes a customer id and a list of (product id, quantity), calls the handler, and returns `201` with the order. The handler's `NotFoundException` and `DomainException` already map to 404 and 400.
+- [x] `GET /orders/{id}`: read with `AsNoTracking()` and load the lines in the **same query** (`Include`), so it is not an N+1. Return `404` if missing. *(The lines are an owned collection, which EF always loads in the same query, so no `Include` is needed.)*
+- [x] Check the **shape** of the request in the endpoint (as on Day 2) and leave business rules to the Domain.
+- [x] Log with structured fields, for example `"Order {OrderId} placed for customer {CustomerId}, total {Total}"`.
+- [x] Add examples to `ShopLite.Api.http`: create a product, place an order, get the order, order too much.
 - [ ] The cancel endpoint comes on Day 6 (BDD): write its scenario first.
 
 ### Step 7: Concurrency and 409

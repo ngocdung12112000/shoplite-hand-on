@@ -43,3 +43,40 @@ GET {{host}}/health
 
 ### Unknown route (expect 404 ProblemDetails)
 GET {{host}}/nope
+
+### Place an order (paste a product id from "Create a product"; any new Guid works as customerId)
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "11111111-1111-1111-1111-111111111111",
+  "items": [
+    { "productId": "00000000-0000-0000-0000-000000000000", "quantity": 2 }
+  ]
+}
+
+### Get an order (paste an id from the place-order response)
+GET {{host}}/orders/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+### Order too much: more than the stock, expect 400 "Not enough stock"
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "11111111-1111-1111-1111-111111111111",
+  "items": [
+    { "productId": "00000000-0000-0000-0000-000000000000", "quantity": 9999 }
+  ]
+}
+
+### Unknown product: expect 404
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "11111111-1111-1111-1111-111111111111",
+  "items": [
+    { "productId": "99999999-9999-9999-9999-999999999999", "quantity": 1 }
+  ]
+}

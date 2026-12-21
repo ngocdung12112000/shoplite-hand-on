@@ -88,6 +88,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapProductEndpoints();
+app.MapOrderEndpoints();
 app.MapHealthChecks("/health");
 app.Run();
 
