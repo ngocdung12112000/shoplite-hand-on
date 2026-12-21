@@ -20,6 +20,9 @@ public sealed class GlobalExceptionHandler(
             DomainException => (StatusCodes.Status400BadRequest, "Business rule violated", exception.Message),
             NotFoundException => (StatusCodes.Status404NotFound, "Resource not found", exception.Message),
 
+            // Two requests raced for the same row and this one lost. The client can simply try again.
+            ConcurrencyException => (StatusCodes.Status409Conflict, "Conflict", exception.Message),
+
             // Thrown by ASP.NET Core itself, e.g. broken JSON or a wrong type in the body.
             // It's the client's mistake, so keep its status (400) instead of turning it into 500.
             BadHttpRequestException badRequest => (badRequest.StatusCode, "Invalid request", badRequest.Message),

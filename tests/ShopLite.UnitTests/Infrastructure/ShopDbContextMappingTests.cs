@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using ShopLite.Domain.Orders;
 using ShopLite.Domain.Products;
 using ShopLite.Infrastructure;
@@ -69,6 +70,22 @@ public class ShopDbContextMappingTests
 
         Assert.Equal(nameof(Product.Id), context.Model.FindEntityType(typeof(Product))!.FindPrimaryKey()!.Properties.Single().Name);
         Assert.Equal(nameof(Order.Id), context.Model.FindEntityType(typeof(Order))!.FindPrimaryKey()!.Properties.Single().Name);
+    }
+
+    [Fact]
+    public void Model_GivesProductARowVersionWithoutAPropertyOnTheClass()
+    {
+        // A shadow property: the column exists in the table and in EF's change tracking,
+        // but the Product class stays free of database details.
+        using var context = CreateContext();
+        var product = context.Model.FindEntityType(typeof(Product))!;
+        var rowVersion = product.FindProperty("RowVersion");
+
+        Assert.NotNull(rowVersion);
+        Assert.True(rowVersion.IsShadowProperty());
+        Assert.True(rowVersion.IsConcurrencyToken);
+        Assert.Equal(ValueGenerated.OnAddOrUpdate, rowVersion.ValueGenerated);
+        Assert.Null(typeof(Product).GetProperty("RowVersion"));
     }
 
     [Fact]

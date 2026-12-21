@@ -106,11 +106,11 @@ Right now the handler calls `IOrderRepository.AddAsync` and changes the products
 
 ### Step 7: Concurrency and 409
 
-- [ ] Add a `rowversion` to `Product` **without** adding a property to the class: configure a shadow property, `builder.Property<byte[]>("RowVersion").IsRowVersion()`. Then add a migration and update the database.
-- [ ] In the unit of work, catch `DbUpdateConcurrencyException` and throw your `ConcurrencyException`.
-- [ ] Map `ConcurrencyException` to **409 Conflict** in `GlobalExceptionHandler`, with a `detail` that tells the client to retry.
-- [ ] **The test:** create a product with stock 1. Fire **two** `POST /orders` for it at the same time (for example two background jobs in PowerShell with `Start-Job`, or two `curl` commands run in parallel). Exactly one must return `201`; the other must return `409`. Run it a few times.
-- [ ] Check the stock afterwards: it must be `0`, never `-1`. And check that the loser left **no order row** behind (the transaction rolled back).
+- [x] Add a `rowversion` to `Product` **without** adding a property to the class: configure a shadow property, `builder.Property<byte[]>("RowVersion").IsRowVersion()`. Then add a migration and update the database.
+- [x] In the unit of work, catch `DbUpdateConcurrencyException` and throw your `ConcurrencyException`.
+- [x] Map `ConcurrencyException` to **409 Conflict** in `GlobalExceptionHandler`, with a `detail` that tells the client to retry.
+- [x] **The test:** create a product with stock 1. Fire **two** `POST /orders` for it at the same time (for example two background jobs in PowerShell with `Start-Job`, or two `curl` commands run in parallel). Exactly one must return `201`; the other must return `409`. Run it a few times.
+- [x] Check the stock afterwards: it must be `0`, never `-1`. And check that the loser left **no order row** behind (the transaction rolled back).
 
 ### Step 8: Health check
 
