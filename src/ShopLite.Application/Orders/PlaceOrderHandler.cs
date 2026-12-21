@@ -7,9 +7,10 @@ namespace ShopLite.Application.Orders;
 
 // Business rule 3: placing an order fails if any line asks for more than the stock.
 // Otherwise stock goes down by each line's quantity and the order is saved.
-// Day 4 wraps the stock change and the save in one database transaction.
+// The stock change and the new order are committed together by one SaveChangesAsync call,
+// which is one database transaction: everything is saved or nothing is.
 public sealed class PlaceOrderHandler(
-    IProductRepository products, IOrderRepository orders, IDiscountPolicy discountPolicy)
+    IProductRepository products, IOrderRepository orders, IDiscountPolicy discountPolicy, IUnitOfWork unitOfWork)
 {
     public async Task<Order> HandleAsync(PlaceOrderCommand command, CancellationToken cancellationToken = default)
     {
@@ -43,7 +44,8 @@ public sealed class PlaceOrderHandler(
             product.RemoveStock(quantity);
 
         order.Place(discountPolicy);
-        await orders.AddAsync(order, cancellationToken);
+        await orders.AddAsync(order, cancellationToken);   // stages the order only
+        await unitOfWork.SaveChangesAsync(cancellationToken); // one commit: order + stock changes
 
         return order;
     }

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using NSubstitute;
+using ShopLite.Application;
 using ShopLite.Application.Discounts;
 using ShopLite.Application.Orders;
 using ShopLite.Domain;
@@ -13,10 +14,11 @@ public class PlaceOrderHandlerTests
     // A MOCK: we do not care what it stores, only whether the handler called it.
     // xUnit creates a new instance of this class for every test, so each test gets a fresh one.
     private readonly IOrderRepository _orders = Substitute.For<IOrderRepository>();
+    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
 
     private PlaceOrderHandler CreateHandler(FakeProductRepository products, bool discountEnabled = false) =>
         new(products, _orders, new ThresholdDiscountPolicy(Options.Create(
-            new DiscountOptions { Enabled = discountEnabled, Threshold = 100m, Percent = 10m })));
+            new DiscountOptions { Enabled = discountEnabled, Threshold = 100m, Percent = 10m })), _unitOfWork);
 
     private static PlaceOrderCommand Order(params (Product Product, int Quantity)[] items) =>
         new(Guid.NewGuid(), [.. items.Select(i => new PlaceOrderItem(i.Product.Id, i.Quantity))]);
@@ -34,6 +36,7 @@ public class PlaceOrderHandlerTests
 
         // Act + Assert (the API turns NotFoundException into HTTP 404)
         await Assert.ThrowsAsync<NotFoundException>(() => handler.HandleAsync(command));
+        await _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(default);
     }
 
     [Fact]
@@ -45,6 +48,7 @@ public class PlaceOrderHandlerTests
 
         // Act + Assert
         await Assert.ThrowsAsync<DomainException>(() => handler.HandleAsync(Order((keyboard, 6))));
+        await _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(default);
     }
 
     [Fact]
@@ -62,6 +66,7 @@ public class PlaceOrderHandlerTests
         Assert.Equal(10, keyboard.Stock);
         Assert.Equal(1, mouse.Stock);
         await _orders.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+        await _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(default);
     }
 
     [Fact]
@@ -76,6 +81,25 @@ public class PlaceOrderHandlerTests
 
         // Assert
         await _orders.Received(1).AddAsync(Arg.Any<Order>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_OnSuccess_SavesChangesOnceAfterAddingTheOrder()
+    {
+        // Arrange
+        var keyboard = Keyboard();
+        var handler = CreateHandler(new FakeProductRepository(keyboard));
+
+        // Act
+        await handler.HandleAsync(Order((keyboard, 1)));
+
+        // Assert: one commit, and only after the order was staged (otherwise it would not be saved)
+        Received.InOrder(() =>
+        {
+            _orders.AddAsync(Arg.Any<Order>(), Arg.Any<CancellationToken>());
+            _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
+        });
+        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -165,6 +189,7 @@ public class PlaceOrderHandlerTests
         // Act + Assert
         await Assert.ThrowsAsync<DomainException>(() => handler.HandleAsync(Order((keyboard, 3), (keyboard, 3))));
         Assert.Equal(5, keyboard.Stock);
+        await _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(default);
     }
 
     [Fact]
@@ -177,5 +202,6 @@ public class PlaceOrderHandlerTests
         // Act + Assert
         await Assert.ThrowsAsync<DomainException>(() => handler.HandleAsync(command));
         await _orders.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+        await _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(default);
     }
 }

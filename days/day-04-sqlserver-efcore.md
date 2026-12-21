@@ -64,11 +64,11 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 Right now the handler calls `IOrderRepository.AddAsync` and changes the products in memory, with nothing tying them together. With EF Core, the answer is **one `SaveChanges` call**: it sends the new order and the stock updates to SQL Server in a single transaction, so either everything is saved or nothing is.
 
-- [ ] Add `IUnitOfWork` to Application with `Task SaveChangesAsync(CancellationToken)`. The repositories only *stage* changes; the unit of work *commits* them.
-- [ ] **Red first:** change the handler tests. Add `IUnitOfWork` as a mock, and assert that `SaveChangesAsync` is received **once** on success and **never** when the stock is too low or a product is missing. Run them and watch them fail.
-- [ ] **Green:** make `PlaceOrderHandler` take `IUnitOfWork` and call it once, after the order is placed.
-- [ ] Decide what `IOrderRepository.AddAsync` means now (it adds to the context, it does not save) and say so in a comment.
-- [ ] Decide how a lost race reaches the API: a new `ConcurrencyException` in the Domain, thrown by the unit of work, that the API maps to **409** (Step 7). This keeps EF types out of the API layer.
+- [x] Add `IUnitOfWork` to Application with `Task SaveChangesAsync(CancellationToken)`. The repositories only *stage* changes; the unit of work *commits* them.
+- [x] **Red first:** change the handler tests. Add `IUnitOfWork` as a mock, and assert that `SaveChangesAsync` is received **once** on success and **never** when the stock is too low or a product is missing. Run them and watch them fail.
+- [x] **Green:** make `PlaceOrderHandler` take `IUnitOfWork` and call it once, after the order is placed.
+- [x] Decide what `IOrderRepository.AddAsync` means now (it adds to the context, it does not save) and say so in a comment.
+- [x] Decide how a lost race reaches the API: a new `ConcurrencyException` in the Domain, thrown by the unit of work, that the API maps to **409** (Step 7). This keeps EF types out of the API layer. *(Decision made; the class itself is written test-first in Step 7.)*
 
 ### Step 3: `ShopDbContext` and the mapping
 
