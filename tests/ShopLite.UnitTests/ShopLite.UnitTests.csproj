@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ShopLite.Domain\ShopLite.Domain.csproj" />
     <ProjectReference Include="..\..\src\ShopLite.Application\ShopLite.Application.csproj" />
+    <ProjectReference Include="..\..\src\ShopLite.Infrastructure\ShopLite.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

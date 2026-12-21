@@ -72,12 +72,12 @@ Right now the handler calls `IOrderRepository.AddAsync` and changes the products
 
 ### Step 3: `ShopDbContext` and the mapping
 
-- [ ] Add `ShopDbContext` in Infrastructure with `DbSet<Product>` and `DbSet<Order>`, and one `IEntityTypeConfiguration<T>` class per entity.
-- [ ] **Product:** key `Id`; `Price` as `decimal(18,2)`. `Id` has no setter, so it needs explicit configuration (read-only properties are not mapped by convention).
-- [ ] **Order:** key `Id`; `Subtotal`, `Total` and the `Lines` shortcut are computed, so they are **not** columns. Store `Discount` as `decimal(18,2)`. Store `Status` as a **string** (`HasConversion<string>()`) so the table is readable.
-- [ ] **Order lines:** map `Lines` as an owned collection stored in its own table, using the private `_lines` field (`UsePropertyAccessMode(PropertyAccessMode.Field)`). `UnitPrice` is `decimal(18,2)`.
-- [ ] EF needs a way to build an `Order` when reading from the database. Add a **private parameterless constructor** to `Order` (and any other class EF cannot build through its public constructor). This is the one place the Domain bends to EF, and your tests keep it honest.
-- [ ] Run `dotnet test` after each Domain change. All 48 tests must stay green.
+- [x] Add `ShopDbContext` in Infrastructure with `DbSet<Product>` and `DbSet<Order>`, and one `IEntityTypeConfiguration<T>` class per entity.
+- [x] **Product:** key `Id`; `Price` as `decimal(18,2)`. `Id` has no setter, so it needs explicit configuration (read-only properties are not mapped by convention).
+- [x] **Order:** key `Id`; `Subtotal`, `Total` and the `Lines` shortcut are computed, so they are **not** columns. Store `Discount` as `decimal(18,2)`. Store `Status` as a **string** (`HasConversion<string>()`) so the table is readable.
+- [x] **Order lines:** map `Lines` as an owned collection stored in its own table, using the private `_lines` field (`UsePropertyAccessMode(PropertyAccessMode.Field)`). `UnitPrice` is `decimal(18,2)`.
+- [x] EF needs a way to build an `Order` when reading from the database. Add a **private parameterless constructor** to `Order` (and any other class EF cannot build through its public constructor). This is the one place the Domain bends to EF, and your tests keep it honest.
+- [x] Run `dotnet test` after each Domain change. All 48 tests must stay green.
 
 ### Step 4: Repositories and wiring
 

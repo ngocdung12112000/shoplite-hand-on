@@ -4,6 +4,10 @@ public sealed class Order
 {
     private readonly List<OrderLine> _lines;
 
+    // For EF Core only: it calls this when reading an order from the database, then fills the
+    // fields and properties. Private, so no other code can create an order without lines.
+    private Order() => _lines = [];
+
     public Order(Guid customerId, IReadOnlyCollection<OrderLine> lines)
     {
         if (lines.Count == 0) throw new DomainException("An order needs at least one line.");
