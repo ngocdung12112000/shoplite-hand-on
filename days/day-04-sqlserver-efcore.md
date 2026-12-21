@@ -114,8 +114,8 @@ Right now the handler calls `IOrderRepository.AddAsync` and changes the products
 
 ### Step 8: Health check
 
-- [ ] Add `AddDbContextCheck<ShopDbContext>()` to the health checks. `/health` is now a readiness check.
-- [ ] Test it: `docker compose stop`, then `GET /health` must return `503 Unhealthy`; start the container again and it must recover.
+- [x] Add `AddDbContextCheck<ShopDbContext>()` to the health checks. `/health` is now a readiness check.
+- [x] Test it: `docker compose stop`, then `GET /health` must return `503 Unhealthy`; start the container again and it must recover.
 
 ### Step 9: Look under the hood
 

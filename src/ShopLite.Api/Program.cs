@@ -38,9 +38,12 @@ builder.Services.AddOptions<DiscountOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
-// Health checks: no checks registered yet, so /health only proves the app is up and can answer.
-// Day 4 adds a SQL Server check and Day 5 a Redis check; those make it a real readiness probe.
-builder.Services.AddHealthChecks();
+// Health checks: /health is a READINESS check, not just "the process is up".
+// AddDbContextCheck asks EF Core whether it can reach SQL Server (CanConnectAsync); if not, /health
+// answers 503 Unhealthy, so a load balancer or Azure stops sending traffic to an instance that cannot work.
+// Day 5 adds a Redis check next to it.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<ShopDbContext>("sql-server");
 
 // SQL Server through EF Core. The connection string is a user secret in development (never in git).
 // AddDbContext is SCOPED: one DbContext per HTTP request, disposed when the request ends.
