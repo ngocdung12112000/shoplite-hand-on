@@ -1,8 +1,15 @@
 using ShopLite.Api.Endpoints;
 using ShopLite.Api.ErrorHandling;
 using ShopLite.Api.Logging;
+using Microsoft.EntityFrameworkCore;
+using ShopLite.Application;
 using ShopLite.Application.Discounts;
+using ShopLite.Application.Orders;
 using ShopLite.Application.Products;
+using ShopLite.Domain.Orders;
+using ShopLite.Infrastructure;
+using ShopLite.Infrastructure.Orders;
+using ShopLite.Infrastructure.Persistence;
 using ShopLite.Infrastructure.Products;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,9 +42,19 @@ builder.Services.AddOptions<DiscountOptions>()
 // Day 4 adds a SQL Server check and Day 5 a Redis check; those make it a real readiness probe.
 builder.Services.AddHealthChecks();
 
-// Singleton: the in-memory store must outlive a single request.
-// Day 4 switches this to a scoped EF Core repository (one per request).
-builder.Services.AddSingleton<IProductRepository, InMemoryProductRepository>();
+// SQL Server through EF Core. The connection string is a user secret in development (never in git).
+// AddDbContext is SCOPED: one DbContext per HTTP request, disposed when the request ends.
+var connectionString = builder.Configuration.GetConnectionString("ShopDb")
+    ?? throw new InvalidOperationException(
+        "Connection string 'ShopDb' is missing. Set it with: dotnet user-secrets set \"ConnectionStrings:ShopDb\" \"...\" --project src/ShopLite.Api");
+builder.Services.AddDbContext<ShopDbContext>(options => options.UseSqlServer(connectionString));
+
+// Everything that touches the DbContext is scoped too, so a request shares one context (and one transaction).
+builder.Services.AddScoped<IProductRepository, EfProductRepository>();
+builder.Services.AddScoped<IOrderRepository, EfOrderRepository>();
+builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+builder.Services.AddScoped<IDiscountPolicy, ThresholdDiscountPolicy>();
+builder.Services.AddScoped<PlaceOrderHandler>();
 
 var app = builder.Build();
 

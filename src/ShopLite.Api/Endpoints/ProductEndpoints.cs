@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using ShopLite.Application;
 using ShopLite.Application.Products;
 using ShopLite.Domain.Products;
 
@@ -76,14 +77,16 @@ public static class ProductEndpoints
 
     // Two possible results, so the return type is Results<A, B>. Swagger documents both.
     private static async Task<Results<CreatedAtRoute<ProductResponse>, ValidationProblem>> CreateProduct(
-        CreateProductRequest request, IProductRepository repository, ILoggerFactory loggerFactory, CancellationToken ct)
+        CreateProductRequest request, IProductRepository repository, IUnitOfWork unitOfWork,
+        ILoggerFactory loggerFactory, CancellationToken ct)
     {
         var errors = request.Validate();
         if (errors.Count > 0)
             return TypedResults.ValidationProblem(errors); // 400, application/problem+json
 
         var product = new Product(request.Name, request.Price, request.Stock);
-        await repository.AddAsync(product, ct);
+        await repository.AddAsync(product, ct);   // stages the product
+        await unitOfWork.SaveChangesAsync(ct);    // writes it: without this line nothing is saved
 
         loggerFactory.CreateLogger(typeof(ProductEndpoints))
             .LogInformation("Product {ProductId} created with price {Price}", product.Id, product.Price);

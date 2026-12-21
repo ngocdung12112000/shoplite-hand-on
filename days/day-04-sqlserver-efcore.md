@@ -81,9 +81,9 @@ Right now the handler calls `IOrderRepository.AddAsync` and changes the products
 
 ### Step 4: Repositories and wiring
 
-- [ ] `EfProductRepository` and `EfOrderRepository` (Infrastructure). The `DbContext` also implements `IUnitOfWork`, or a small `UnitOfWork` class wraps it.
-- [ ] In `Program.cs`: `AddDbContext<ShopDbContext>(o => o.UseSqlServer(...))` (the lifetime is **scoped** by default; keep it), and register the repositories, the unit of work, `ThresholdDiscountPolicy` (as `IDiscountPolicy`) and `PlaceOrderHandler` as **scoped**. Remove the singleton `InMemoryProductRepository` registration.
-- [ ] Put the connection string in **user secrets**, not in git: `dotnet user-secrets init --project src/ShopLite.Api`, then `dotnet user-secrets set "ConnectionStrings:ShopDb" "<server=localhost,1433;Database=ShopLite;User Id=sa;Password=...;TrustServerCertificate=True>" --project src/ShopLite.Api`. `TrustServerCertificate=True` is for the local container's self-signed certificate only. (Azure Key Vault replaces this on Day 8.)
+- [x] `EfProductRepository` and `EfOrderRepository` (Infrastructure). The `DbContext` also implements `IUnitOfWork`, or a small `UnitOfWork` class wraps it.
+- [x] In `Program.cs`: `AddDbContext<ShopDbContext>(o => o.UseSqlServer(...))` (the lifetime is **scoped** by default; keep it), and register the repositories, the unit of work, `ThresholdDiscountPolicy` (as `IDiscountPolicy`) and `PlaceOrderHandler` as **scoped**. Remove the singleton `InMemoryProductRepository` registration.
+- [x] Put the connection string in **user secrets**, not in git: `dotnet user-secrets init --project src/ShopLite.Api`, then `dotnet user-secrets set "ConnectionStrings:ShopDb" "<server=localhost,1433;Database=ShopLite;User Id=sa;Password=...;TrustServerCertificate=True>" --project src/ShopLite.Api`. `TrustServerCertificate=True` is for the local container's self-signed certificate only. (Azure Key Vault replaces this on Day 8.)
 - [ ] Why a singleton repository holding a scoped `DbContext` would fail: be ready to explain it (question 1 below).
 
 ### Step 5: Migrations
