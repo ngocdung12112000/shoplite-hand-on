@@ -14,19 +14,19 @@
 
 Tick each topic when you can explain it in your own words.
 
-- [ ] **Red, green, refactor.** Write a failing test (red), write the simplest code that passes (green), clean up while the tests stay green (refactor). Why must you *see* the test fail first?
+- [x] **Red, green, refactor.** Write a failing test (red), write the simplest code that passes (green), clean up while the tests stay green (refactor). Why must you *see* the test fail first?
   - Read: Kent Beck, *Test-Driven Development: By Example*, chapters 1–17 (your main resource), or the summary in [Unit testing best practices](https://learn.microsoft.com/dotnet/core/testing/unit-testing-best-practices)
-- [ ] **The test pyramid.** Many fast unit tests, fewer integration tests, few acceptance tests. Where do ShopLite's Day 3, Day 4 and Day 6 tests sit?
+- [x] **The test pyramid.** Many fast unit tests, fewer integration tests, few acceptance tests. Where do ShopLite's Day 3, Day 4 and Day 6 tests sit?
   - Read: [The Test Pyramid](https://martinfowler.com/bliki/TestPyramid.html)
-- [ ] **Arrange-Act-Assert** and **one reason to fail per test**. A test with 3 asserts about 3 different things is 3 tests.
-- [ ] **Test naming.** `Method_WhenCondition_ExpectedResult`, for example `PlaceOrder_WhenStockIsTooLow_Throws`. A failing test name should tell you what broke without opening the test.
-- [ ] **xUnit basics.** `[Fact]` (one case) vs `[Theory]` with `[InlineData]` (many cases, one test); `Assert.Throws<T>`; a new class instance per test, so tests cannot share state by accident.
+- [x] **Arrange-Act-Assert** and **one reason to fail per test**. A test with 3 asserts about 3 different things is 3 tests.
+- [x] **Test naming.** `Method_WhenCondition_ExpectedResult`, for example `PlaceOrder_WhenStockIsTooLow_Throws`. A failing test name should tell you what broke without opening the test.
+- [x] **xUnit basics.** `[Fact]` (one case) vs `[Theory]` with `[InlineData]` (many cases, one test); `Assert.Throws<T>`; a new class instance per test, so tests cannot share state by accident.
   - Read: [Getting started with xUnit.net](https://xunit.net/docs/getting-started/netcore/cmdline)
-- [ ] **Test doubles.** Dummy, stub (returns canned answers), fake (a simple working version, e.g. an in-memory repository), mock (checks that a call happened), spy. Stubs and fakes check **state**; mocks check **behaviour**.
+- [x] **Test doubles.** Dummy, stub (returns canned answers), fake (a simple working version, e.g. an in-memory repository), mock (checks that a call happened), spy. Stubs and fakes check **state**; mocks check **behaviour**.
   - Read: [Test Double](https://martinfowler.com/bliki/TestDouble.html) and, if you have time, [Mocks Aren't Stubs](https://martinfowler.com/articles/mocksArentStubs.html)
-- [ ] **NSubstitute** (or Moq): `Substitute.For<T>()`, `.Returns(...)`, `.Received(1)`. Know the idea of both; use NSubstitute today.
+- [x] **NSubstitute** (or Moq): `Substitute.For<T>()`, `.Returns(...)`, `.Received(1)`. Know the idea of both; use NSubstitute today.
   - Read: [NSubstitute: Getting started](https://nsubstitute.github.io/help/getting-started/)
-- [ ] **Code coverage with `coverlet`.** What line and branch coverage measure, and why 100% coverage does not mean "no bugs".
+- [x] **Code coverage with `coverlet`.** What line and branch coverage measure, and why 100% coverage does not mean "no bugs".
   - Read: [Use code coverage for unit testing](https://learn.microsoft.com/dotnet/core/testing/unit-testing-code-coverage)
 
 ---
@@ -150,12 +150,36 @@ You need a new `IOrderRepository` (for example `AddAsync(Order)`) in Application
 
 ## Check yourself
 
-You've finished Day 3 when you can answer these without looking:
+You've finished Day 3 when you can answer these without looking. Cover the answers below and test yourself.
 
-1. Why must you watch a new test fail before writing the code?
-2. What is the difference between a stub, a fake and a mock? Which one did you use for `IProductRepository`, and which for `IOrderRepository`, and why?
-3. Why is `Assert.Throws<DomainException>(...)` better than a `try/catch` in a test?
-4. What does "one reason to fail per test" mean? Show an example of a test that breaks it.
-5. When is a `[Theory]` better than several `[Fact]`s?
-6. 100% line coverage but a bug still exists. How is that possible?
-7. Why does the discount policy take `IOptions<DiscountOptions>` instead of reading `appsettings.json` itself, and how did that make the test easier?
+### 1. Why must you watch a new test fail before writing the code?
+
+A test that has never failed may not test anything: it could pass for the wrong reason or never be able to fail at all. Seeing it fail proves two things: it can detect the missing behaviour, and it fails for the **right reason** ("No exception was thrown"), not because of a typo or a compile error. On Day 3 some tests were green the moment they were written (`Create_WithValidData_SetsProperties`, the `AddStock` guard). For those we broke the code on purpose (a mutation check) to see them fail before trusting them.
+
+### 2. Stub, fake and mock
+
+- **Stub:** returns canned answers. `Substitute.For<IDiscountPolicy>()` returning 0 (or 5.00 for one subtotal) in the order tests.
+- **Fake:** a simple, working implementation. `FakeProductRepository` is a dictionary that really stores and returns products.
+- **Mock:** a double you use to check that a call happened. `_orders.Received(1).AddAsync(...)`.
+
+`IProductRepository` used a **fake**, because the tests need to read the *state* afterwards (the stock went from 10 to 7, and stayed untouched when the order failed). `IOrderRepository` used a **mock**, because there is nothing to read back: all we care about is the *behaviour*, that the handler saved once, or never.
+
+### 3. `Assert.Throws<DomainException>(...)` vs `try/catch`
+
+`Assert.Throws` fails the test if nothing is thrown, or if the wrong type is thrown, and it returns the exception so you can check the message. A `try/catch` test passes silently when no exception happens unless you remember to add a failing line after the call. It is also longer and hides the intent. (`Assert.Throws` needs the exact type; `Assert.ThrowsAny` also accepts subclasses.)
+
+### 4. "One reason to fail per test"
+
+A test checks one behaviour, so when it fails you know what broke. A test that breaks the rule: place an order, then assert the status, the discount, the total, the stock and that it was saved. Five reasons to fail, and the name cannot say which one. Several asserts are fine when they describe **one** behaviour: `Place_WithNoDiscount_TotalEqualsSubtotal` checks `Discount` and `Total`, which are the same outcome.
+
+### 5. `[Theory]` vs several `[Fact]`s
+
+Use a `[Theory]` when the **same behaviour** is checked with different inputs: price 0 and -1, quantity 0 and -1, the discount threshold at 99.99, 100 and 150. Each case is reported separately (`price: 0`). Use separate `[Fact]`s when the setup or the expected behaviour differs.
+
+### 6. 100% coverage but a bug
+
+Coverage tells you which lines **ran**, not whether the tests check the right things. The early `RemoveStock` had `if(stock < quantity)` using the constructor parameter instead of the `Stock` property. Test 4 executed that line, so it was covered, but it was wrong: it compared against the original stock. Only a test with two removals in a row exposed it. Coverage also cannot see missing inputs or boundaries, tests with weak asserts, wrong requirements, or bugs that only appear when the pieces run together (concurrency, the database).
+
+### 7. `IOptions<DiscountOptions>` instead of reading `appsettings.json`
+
+The policy depends on an abstraction, not on a file. In a test, `Options.Create(new DiscountOptions { Enabled = true, Threshold = 100, Percent = 10 })` builds the configuration in one line: no host, no files, no disk, and every combination of enabled, threshold and percent is easy to test. In production the same class gets the values from `appsettings.json`, environment variables or Key Vault, validated at startup (Day 2), without changing a line of the policy.
