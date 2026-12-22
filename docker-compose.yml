@@ -16,5 +16,17 @@ services:
       retries: 10
       start_period: 20s
 
+  # Cache only: no volume, because everything in it can be rebuilt from SQL Server.
+  redis:
+    image: redis:7-alpine
+    container_name: shoplite-redis
+    ports:
+      - "127.0.0.1:6379:6379"   # this machine only: this Redis has no password
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
 volumes:
   shoplite-sqldata:
