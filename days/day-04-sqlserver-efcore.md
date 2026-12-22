@@ -119,30 +119,73 @@ Right now the handler calls `IOrderRepository.AddAsync` and changes the products
 
 ### Step 9: Look under the hood
 
-- [ ] Turn on EF command logging in Development: set `"Microsoft.EntityFrameworkCore.Database.Command": "Information"` in `appsettings.Development.json`.
-- [ ] Place an order and read the SQL EF sent. How many statements? Where is the transaction (`BEGIN`/`COMMIT`)? Find the `UPDATE` of the product with `WHERE ... AND [RowVersion] = @p`.
-- [ ] Call `GET /orders/{id}` and confirm it is **one** query with a join, not one query per line.
-- [ ] In your SQL client, turn on the **actual execution plan** and run that query. Is the lookup an index **seek** on the primary key? What would a scan mean?
-- [ ] Optional: query orders by customer id, look at the plan, add an index on `CustomerId`, and compare.
+- [x] Turn on EF command logging in Development: set `"Microsoft.EntityFrameworkCore.Database.Command": "Information"` in `appsettings.Development.json`.
+- [x] Place an order and read the SQL EF sent. How many statements? Where is the transaction (`BEGIN`/`COMMIT`)? Find the `UPDATE` of the product with `WHERE ... AND [RowVersion] = @p`.
+- [x] Call `GET /orders/{id}` and confirm it is **one** query with a join, not one query per line.
+- [x] In your SQL client, turn on the **actual execution plan** and run that query. Is the lookup an index **seek** on the primary key? What would a scan mean?
+- [x] Optional: query orders by customer id, look at the plan, add an index on `CustomerId`, and compare.
 
 ### Step 10: Wrap up
 
-- [ ] `dotnet build`: 0 warnings, 0 errors. `dotnet test`: all green.
-- [ ] Commit in small steps with Conventional Commits (`test:` before `feat:` for Step 2).
-- [ ] Make sure no password is in git: check `git status`, `.env`, and your appsettings files.
-- [ ] In the main plan, set Day 4 to **Done** and tick its build checklist.
+- [x] `dotnet build`: 0 warnings, 0 errors. `dotnet test`: all green.
+- [x] Commit in small steps with Conventional Commits (`test:` before `feat:` for Step 2). *(Done, but each step's tests and code went into one `feat:` commit, so unlike Day 3 the history does not show the test first.)*
+- [x] Make sure no password is in git: check `git status`, `.env`, and your appsettings files.
+- [x] In the main plan, set Day 4 to **Done** and tick its build checklist.
 - [ ] Post the daily update in the team channel.
 
 ---
 
 ## Check yourself
 
-You've finished Day 4 when you can answer these without looking:
+You've finished Day 4 when you can answer these without looking. Cover the answers below and test yourself.
 
-1. Why must `DbContext` be **scoped**? What goes wrong if a singleton repository holds one?
-2. What does `SaveChanges` do about transactions? When would you need an explicit transaction?
-3. How does a `rowversion` stop two parallel orders for the last item? What does the `UPDATE` statement look like, and what happens to the order that loses?
-4. What is the difference between a clustered and a non-clustered index? What does an execution plan **seek** tell you that a **scan** does not?
-5. What is the difference between tracking and `AsNoTracking`, and when do you use each? What is the N+1 problem, and where did you avoid it?
-6. Why configure `decimal(18,2)` explicitly instead of trusting the default?
-7. Under `READ COMMITTED`, what can still go wrong when two transactions read and then update the same row, and how did you solve it here without changing the isolation level?
+### 1. Why must `DbContext` be scoped?
+
+It is **not thread-safe**, and it **remembers** everything it loads and changes. Scoped gives each request its own.
+
+A singleton would share one between all requests: concurrency errors, stale data, and one request saving another's unfinished changes.
+
+### 2. What does `SaveChanges` do about transactions?
+
+It saves all pending changes in **one transaction**: all or nothing.
+
+You need your own transaction when one `SaveChanges` is not enough, for example two saves that must succeed together, or mixing it with raw SQL.
+
+### 3. How does a `rowversion` stop two orders for the last item?
+
+The row's version changes on every update, and EF checks it:
+
+```sql
+UPDATE Products SET Stock = @new WHERE Id = @id AND RowVersion = @versionIRead;
+```
+
+- Both requests read version 1.
+- The first updates the row. It is now version 2.
+- The second finds **0 rows**. Everything rolls back and the API returns **409**.
+
+(If the second reads *after* the first saved, it gets 400 "Not enough stock".)
+
+### 4. Clustered vs non-clustered index; seek vs scan
+
+- **Clustered:** the table itself, sorted by the key. One per table.
+- **Non-clustered:** a separate lookup list pointing to the rows. Many per table.
+- **Seek:** jumps to the matching rows using an index.
+- **Scan:** reads every row, so it gets slower as the table grows. On a tiny table that is fine.
+
+### 5. Tracking vs `AsNoTracking`, and N+1
+
+- **Tracking:** EF watches the entity and saves your changes. Use it to **modify**.
+- **`AsNoTracking`:** no watching, lighter. Use it to **read**.
+- **N+1:** 1 query for a list, then 1 more for each item. `GET /orders/{id}` avoids it by loading the lines in the same query.
+
+Placing an order still runs one `SELECT` per product. That is fine for small orders.
+
+### 6. Why set `decimal(18,2)` explicitly?
+
+The column **rounds** to its scale without warning. Money precision should be your decision, visible in the code and the migration, not a default.
+
+### 7. What can go wrong under `READ COMMITTED`?
+
+It only stops you reading uncommitted data. Two requests can still both read stock 1 and both sell it: a **lost update**.
+
+We fixed it with `rowversion` (question 3): no locks, same isolation level, and the loser retries.

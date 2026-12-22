@@ -19,7 +19,7 @@ Week 1 covers the code: .NET, testing, data and cache. Week 2 covers how the tea
 | 1 | .NET 8 and modern C# | Solution skeleton, Products endpoints, runs locally | Done (11 Dec) |
 | 2 | ASP.NET Core in depth | Middleware, ProblemDetails errors, health checks, config and options | Done (19 Dec) |
 | 3 | TDD | Order domain built test-first, 15+ unit tests green | Done (19 Dec) |
-| 4 | SQL Server and EF Core | Data in SQL Server via EF Core migrations, one transaction | Not started |
+| 4 | SQL Server and EF Core | Data in SQL Server via EF Core migrations, one transaction | Done (22 Dec) |
 | 5 | Redis | Cache-aside for products, invalidation on change | Not started |
 | 6 | BDD | 3 Gherkin scenarios for ordering, run in CI-ready tests | Not started |
 | 7 | Trunk-based development | Repo in Azure Repos, branch policies, discount behind a feature flag | Not started |
@@ -112,12 +112,12 @@ The stack matches what the project named: .NET 8, EF Core 8, xUnit, Reqnroll (th
 
 **Build:**
 
-- [ ] Run SQL Server 2022 in Docker with `docker-compose.yml`.
-- [ ] Add `ShopDbContext`, map `Order` with its private lines list, set `decimal(18,2)`.
-- [ ] Run `dotnet ef migrations add Initial` and `dotnet ef database update`.
-- [ ] Make Place Order one transaction: save the order and reduce stock together.
-- [ ] Add a `rowversion` on `Product` and handle `DbUpdateConcurrencyException` as HTTP 409.
-- [ ] Look at the SQL that EF generates and the execution plan for `GET /orders/{id}`.
+- [x] Run SQL Server 2022 in Docker with `docker-compose.yml`.
+- [x] Add `ShopDbContext`, map `Order` with its private lines list, set `decimal(18,2)`.
+- [x] Run `dotnet ef migrations add Initial` and `dotnet ef database update`.
+- [x] Make Place Order one transaction: save the order and reduce stock together.
+- [x] Add a `rowversion` on `Product` and handle `DbUpdateConcurrencyException` as HTTP 409.
+- [x] Look at the SQL that EF generates and the execution plan for `GET /orders/{id}`.
 
 **Done when:** data survives an API restart, and two parallel orders for the last item cannot both succeed.
 
