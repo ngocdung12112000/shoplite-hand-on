@@ -15,4 +15,8 @@ public sealed class EfOrderRepository(ShopDbContext context) : IOrderRepository
     // (one query with a JOIN), so there is no N+1 and no Include() is needed.
     public Task<Order?> GetAsync(Guid id, CancellationToken cancellationToken = default) =>
         context.Orders.AsNoTracking().FirstOrDefaultAsync(order => order.Id == id, cancellationToken);
+
+    // TRACKED, unlike GetAsync, because the caller is going to change the order.
+    public Task<Order?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken = default) =>
+        context.Orders.FirstOrDefaultAsync(order => order.Id == id, cancellationToken);
 }

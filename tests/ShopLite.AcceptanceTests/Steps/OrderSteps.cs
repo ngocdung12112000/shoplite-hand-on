@@ -40,6 +40,35 @@ public sealed class OrderSteps(Shop shop)
         Assert.Equal(expected, order!.Total);
     }
 
+    [Given("a customer has ordered {int} {string}")]
+    public async Task GivenACustomerHasOrdered(int quantity, string name)
+    {
+        await shop.OrderAsync(name, quantity);
+        shop.LastOrder!.EnsureSuccessStatusCode(); // a Given must succeed, or the scenario means nothing
+    }
+
+    [Given("the customer has cancelled the order")]
+    public async Task GivenTheOrderIsCancelled()
+    {
+        await shop.CancelLastOrderAsync();
+        shop.LastCancellation!.EnsureSuccessStatusCode();
+    }
+
+    [When("the customer cancels the order")]
+    public Task WhenTheCustomerCancels() => shop.CancelLastOrderAsync();
+
+    [Then("the cancellation is accepted")]
+    public void ThenTheCancellationIsAccepted() =>
+        Assert.Equal(HttpStatusCode.OK, shop.LastCancellation!.StatusCode);
+
+    [Then("the cancellation is refused because the order is no longer placed")]
+    public async Task ThenTheCancellationIsRefused()
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, shop.LastCancellation!.StatusCode);
+        var problem = await shop.LastCancellation.Content.ReadFromJsonAsync<Problem>();
+        Assert.Contains("Only a placed order can be cancelled", problem!.Detail);
+    }
+
     private sealed record Problem(string Detail);
 
     private sealed record Order(decimal Total);

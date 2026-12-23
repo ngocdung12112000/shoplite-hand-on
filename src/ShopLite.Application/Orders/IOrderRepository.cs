@@ -11,4 +11,7 @@ public interface IOrderRepository
 
     // A read: returns the order WITH its lines, or null when there is no such order.
     Task<Order?> GetAsync(Guid id, CancellationToken cancellationToken = default);
+
+    // For a CHANGE: the returned order is tracked, so SaveChangesAsync writes what changes on it.
+    Task<Order?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken = default);
 }

@@ -89,6 +89,17 @@ public class ShopDbContextMappingTests
     }
 
     [Fact]
+    public void Model_UsesOrderStatusAsAConcurrencyToken()
+    {
+        // EF then updates an order only if its status is still the one that was read, so two
+        // parallel cancels cannot both return the stock.
+        using var context = CreateContext();
+        var status = context.Model.FindEntityType(typeof(Order))!.FindProperty(nameof(Order.Status))!;
+
+        Assert.True(status.IsConcurrencyToken);
+    }
+
+    [Fact]
     public void Model_LimitsProductNameLength()
     {
         using var context = CreateContext();

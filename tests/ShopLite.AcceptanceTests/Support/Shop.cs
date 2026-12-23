@@ -9,6 +9,7 @@ public sealed class Shop : IDisposable
     private readonly Dictionary<string, Guid> _productIds = [];
     private ShopApiFactory? _factory;
     private HttpClient? _client;
+    private Guid _lastOrderId;
 
     // Must be set before the first request, because the app reads it when it starts.
     public bool DiscountEnabled { get; set; }
@@ -37,12 +38,26 @@ public sealed class Shop : IDisposable
         _productIds[name] = (await response.Content.ReadFromJsonAsync<Product>())!.Id;
     }
 
-    public async Task OrderAsync(string productName, int quantity) =>
+    public async Task OrderAsync(string productName, int quantity)
+    {
         LastOrder = await Client.PostAsJsonAsync("/orders", new
         {
             customerId = Guid.NewGuid(),
             items = new[] { new { productId = _productIds[productName], quantity } },
         });
+
+        // A new order's address is in the Location header; its last part is the id.
+        if (LastOrder.Headers.Location is { } location)
+            _lastOrderId = Guid.Parse(location.Segments[^1]);
+    }
+
+    // The answer to the last cancellation.
+    public HttpResponseMessage? LastCancellation { get; private set; }
+
+    public async Task CancelLastOrderAsync()
+    {
+        LastCancellation = await Client.PostAsync($"/orders/{_lastOrderId}/cancel", null);
+    }
 
     public async Task<int> StockOfAsync(string productName) =>
         (await Client.GetFromJsonAsync<Product>($"/products/{_productIds[productName]}"))!.Stock;
@@ -54,4 +69,5 @@ public sealed class Shop : IDisposable
     }
 
     private sealed record Product(Guid Id, int Stock);
+
 }
