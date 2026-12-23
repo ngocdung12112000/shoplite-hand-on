@@ -64,9 +64,9 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 ### Step 5: Wiring, health and Redis down
 
-- [ ] Register `AddStackExchangeRedisCache` with the connection string `ConnectionStrings:Redis` and short timeouts.
-- [ ] Add a Redis check to `/health`. Decide: should Redis being down report `Degraded` (still 200) or `Unhealthy` (503)? The API still works without it.
-- [ ] `docker compose stop redis`: the endpoints must still answer, only slower. Start it again.
+- [x] Register `AddStackExchangeRedisCache` with the connection string `ConnectionStrings:Redis` and short timeouts.
+- [x] Add a Redis check to `/health`. Decide: should Redis being down report `Degraded` (still 200) or `Unhealthy` (503)? The API still works without it. *(Decided: `Degraded`, still HTTP 200.)*
+- [x] `docker compose stop redis`: the endpoints must still answer, only slower. Start it again.
 
 ### Step 6: Prove it
 

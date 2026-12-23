@@ -1,6 +1,7 @@
 using ShopLite.Api.Endpoints;
 using ShopLite.Api.ErrorHandling;
 using ShopLite.Api.Logging;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using ShopLite.Application;
 using ShopLite.Application.Caching;
@@ -12,6 +13,7 @@ using ShopLite.Infrastructure;
 using ShopLite.Infrastructure.Caching;
 using ShopLite.Infrastructure.Orders;
 using ShopLite.Infrastructure.Persistence;
+using StackExchange.Redis;
 using ShopLite.Infrastructure.Products;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,7 +47,12 @@ builder.Services.AddOptions<DiscountOptions>()
 // answers 503 Unhealthy, so a load balancer or Azure stops sending traffic to an instance that cannot work.
 // Day 5 adds a Redis check next to it.
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<ShopDbContext>("sql-server");
+    .AddDbContextCheck<ShopDbContext>("sql-server")
+    // Degraded, not Unhealthy (still HTTP 200): without Redis the API is slower but works, so a
+    // load balancer must not take every instance out of service because the cache is down.
+    .AddRedis(
+        builder.Configuration.GetConnectionString("Redis") ?? "127.0.0.1:6379", name: "redis",
+        failureStatus: HealthStatus.Degraded, timeout: TimeSpan.FromSeconds(2));
 
 // SQL Server through EF Core. The connection string is a user secret in development (never in git).
 // AddDbContext is SCOPED: one DbContext per HTTP request, disposed when the request ends.
@@ -62,9 +69,23 @@ builder.Services.AddScoped<IDiscountPolicy, ThresholdDiscountPolicy>();
 builder.Services.AddScoped<PlaceOrderHandler>();
 builder.Services.AddScoped<CreateProductHandler>();
 
-// TEMPORARY until Step 5: an in-process cache, so the handlers can be resolved. Redis replaces it.
-builder.Services.AddDistributedMemoryCache();
+// Redis cache. Timeouts are short and commands fail at once while disconnected: a cache that is
+// down must cost a request milliseconds, not seconds. The address has no password, so it is not a secret.
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis")
+    ?? throw new InvalidOperationException("Connection string 'Redis' is missing.");
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    var redis = ConfigurationOptions.Parse(redisConnectionString);
+    redis.AbortOnConnectFail = false;              // start even if Redis is down, and reconnect later
+    redis.ConnectTimeout = 1000;
+    redis.SyncTimeout = 1000;
+    redis.AsyncTimeout = 1000;
+    redis.BacklogPolicy = BacklogPolicy.FailFast;  // do not queue commands waiting for a connection
+    options.ConfigurationOptions = redis;
+    options.InstanceName = "shoplite:";            // prefix, so another app's keys cannot collide
+});
 builder.Services.AddScoped<ICacheService, DistributedCacheService>();
+builder.Services.AddScoped<ProductQueries>();
 
 var app = builder.Build();
 

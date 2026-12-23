@@ -16,9 +16,13 @@ services:
       retries: 10
       start_period: 20s
 
-  # Cache only: no volume, because everything in it can be rebuilt from SQL Server.
+  # Cache only: no volume and no snapshots, so it restarts EMPTY. Otherwise it would bring back
+  # entries that the app could not remove while Redis was down, and serve old stock.
   redis:
     image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data   # the image would otherwise keep /data in a volume, with any old snapshot in it
     container_name: shoplite-redis
     ports:
       - "127.0.0.1:6379:6379"   # this machine only: this Redis has no password

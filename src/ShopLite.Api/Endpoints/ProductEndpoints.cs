@@ -35,6 +35,8 @@ public sealed record CreateProductRequest(string Name, decimal Price, int Stock)
 public sealed record ProductResponse(Guid Id, string Name, decimal Price, int Stock)
 {
     public static ProductResponse From(Product p) => new(p.Id, p.Name, p.Price, p.Stock);
+
+    public static ProductResponse From(ProductDto p) => new(p.Id, p.Name, p.Price, p.Stock);
 }
 
 public static class ProductEndpoints
@@ -53,19 +55,19 @@ public static class ProductEndpoints
     // Parameters are bound automatically: services from DI, CancellationToken
     // from the request (it is cancelled if the client disconnects).
     private static async Task<Ok<List<ProductResponse>>> ListProducts(
-        IProductRepository repository, CancellationToken ct)
+        ProductQueries queries, CancellationToken ct)
     {
-        var products = await repository.ListAsync(ct);
+        var products = await queries.ListAsync(ct); // cached
         return TypedResults.Ok(products.Select(ProductResponse.From).ToList());
     }
 
     // ILogger<T> needs a non-static type, and this class is static, so the logger comes from the factory.
     // The category (the logger's name) is then the full class name, e.g. ShopLite.Api.Endpoints.ProductEndpoints.
     private static async Task<Results<Ok<ProductResponse>, NotFound>> GetProduct(
-        Guid id, IProductRepository repository, ILoggerFactory loggerFactory, CancellationToken ct)
+        Guid id, ProductQueries queries, ILoggerFactory loggerFactory, CancellationToken ct)
     {
         // Pattern matching: "is { } product" means "is not null, and name it product".
-        if (await repository.GetAsync(id, ct) is { } product)
+        if (await queries.GetAsync(id, ct) is { } product) // cached
             return TypedResults.Ok(ProductResponse.From(product));
 
         // Message template: {ProductId} becomes a named field, not just text inside a sentence.
