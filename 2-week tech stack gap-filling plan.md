@@ -20,7 +20,7 @@ Week 1 covers the code: .NET, testing, data and cache. Week 2 covers how the tea
 | 2 | ASP.NET Core in depth | Middleware, ProblemDetails errors, health checks, config and options | Done (19 Dec) |
 | 3 | TDD | Order domain built test-first, 15+ unit tests green | Done (19 Dec) |
 | 4 | SQL Server and EF Core | Data in SQL Server via EF Core migrations, one transaction | Done (22 Dec) |
-| 5 | Redis | Cache-aside for products, invalidation on change | Not started |
+| 5 | Redis | Cache-aside for products, invalidation on change | Done (23 Dec) |
 | 6 | BDD | 3 Gherkin scenarios for ordering, run in CI-ready tests | Not started |
 | 7 | Trunk-based development | Repo in Azure Repos, branch policies, discount behind a feature flag | Not started |
 | 8 | Azure fundamentals | Resource group with App Service, Azure SQL, Redis, Storage, Key Vault | Not started |
@@ -127,12 +127,12 @@ The stack matches what the project named: .NET 8, EF Core 8, xUnit, Reqnroll (th
 
 **Build:**
 
-- [ ] Run Redis 7 in Docker and connect with `redis-cli`; try `SET`, `GET`, `EXPIRE`, `TTL`, `HSET`.
-- [ ] Add an `ICacheService` over `IDistributedCache` with JSON serialization.
-- [ ] Cache `GET /products/{id}` for 5 minutes and `GET /products` for 1 minute.
-- [ ] Remove the cache entries when stock changes or a product is created.
-- [ ] Unit test: a cache hit does not call the repository.
-- [ ] Add a Redis health check, and make the API still work (slower) when Redis is down.
+- [x] Run Redis 7 in Docker and connect with `redis-cli`; try `SET`, `GET`, `EXPIRE`, `TTL`, `HSET`.
+- [x] Add an `ICacheService` over `IDistributedCache` with JSON serialization.
+- [x] Cache `GET /products/{id}` for 5 minutes and `GET /products` for 1 minute.
+- [x] Remove the cache entries when stock changes or a product is created.
+- [x] Unit test: a cache hit does not call the repository.
+- [x] Add a Redis health check, and make the API still work (slower) when Redis is down.
 
 **Done when:** the second `GET /products/{id}` is served from Redis (check with `redis-cli MONITOR`), and stock is never stale after an order.
 
