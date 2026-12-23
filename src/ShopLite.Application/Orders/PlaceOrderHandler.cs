@@ -1,3 +1,4 @@
+using ShopLite.Application.Caching;
 using ShopLite.Application.Products;
 using ShopLite.Domain;
 using ShopLite.Domain.Orders;
@@ -10,8 +11,11 @@ namespace ShopLite.Application.Orders;
 // The stock change and the new order are committed together by one SaveChangesAsync call,
 // which is one database transaction: everything is saved or nothing is.
 public sealed class PlaceOrderHandler(
-    IProductRepository products, IOrderRepository orders, IDiscountPolicy discountPolicy, IUnitOfWork unitOfWork)
+    IProductRepository products, IOrderRepository orders, IDiscountPolicy discountPolicy, IUnitOfWork unitOfWork,
+    ICacheService cache)
 {
+    private ICacheService Cache { get; } = cache; // TODO(green): remove stale entries
+
     public async Task<Order> HandleAsync(PlaceOrderCommand command, CancellationToken cancellationToken = default)
     {
         // Two lines for the same product would each pass the stock check alone but not together.

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using ShopLite.Application;
+using ShopLite.Application.Caching;
+using ShopLite.Application.Products;
 using ShopLite.Application.Discounts;
 using ShopLite.Application.Orders;
 using ShopLite.Domain;
@@ -15,10 +17,11 @@ public class PlaceOrderHandlerTests
     // xUnit creates a new instance of this class for every test, so each test gets a fresh one.
     private readonly IOrderRepository _orders = Substitute.For<IOrderRepository>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly ICacheService _cache = Substitute.For<ICacheService>();
 
     private PlaceOrderHandler CreateHandler(FakeProductRepository products, bool discountEnabled = false) =>
         new(products, _orders, new ThresholdDiscountPolicy(Options.Create(
-            new DiscountOptions { Enabled = discountEnabled, Threshold = 100m, Percent = 10m })), _unitOfWork);
+            new DiscountOptions { Enabled = discountEnabled, Threshold = 100m, Percent = 10m })), _unitOfWork, _cache);
 
     private static PlaceOrderCommand Order(params (Product Product, int Quantity)[] items) =>
         new(Guid.NewGuid(), [.. items.Select(i => new PlaceOrderItem(i.Product.Id, i.Quantity))]);
@@ -203,5 +206,64 @@ public class PlaceOrderHandlerTests
         await Assert.ThrowsAsync<DomainException>(() => handler.HandleAsync(command));
         await _orders.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
         await _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(default);
+    }
+
+    [Fact]
+    public async Task Handle_OnSuccess_RemovesStaleCacheEntriesAfterSaving()
+    {
+        // Arrange
+        var keyboard = Keyboard();
+        var mouse = Mouse();
+        var handler = CreateHandler(new FakeProductRepository(keyboard, mouse));
+
+        // Act
+        await handler.HandleAsync(Order((keyboard, 1), (mouse, 1)));
+
+        // Assert: AFTER the commit. Removing first would let a reader cache the old stock again.
+        Received.InOrder(() =>
+        {
+            _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
+            _cache.RemoveAsync(ProductCacheKeys.ById(keyboard.Id), Arg.Any<CancellationToken>());
+            _cache.RemoveAsync(ProductCacheKeys.ById(mouse.Id), Arg.Any<CancellationToken>());
+            _cache.RemoveAsync(ProductCacheKeys.All, Arg.Any<CancellationToken>());
+        });
+    }
+
+    [Fact]
+    public async Task Handle_WhenTheClientCancelsAfterTheSave_StillRemovesCacheEntries()
+    {
+        // The order is already committed, so the removal must not be skipped with the request.
+        var keyboard = Keyboard();
+        var handler = CreateHandler(new FakeProductRepository(keyboard));
+        using var request = new CancellationTokenSource();
+
+        await handler.HandleAsync(Order((keyboard, 1)), request.Token);
+
+        await _cache.Received(1).RemoveAsync(ProductCacheKeys.ById(keyboard.Id), CancellationToken.None);
+        await _cache.Received(1).RemoveAsync(ProductCacheKeys.All, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Handle_WhenTheOrderFails_RemovesNothing()
+    {
+        var keyboard = Keyboard(stock: 1);
+        var handler = CreateHandler(new FakeProductRepository(keyboard));
+
+        await Assert.ThrowsAsync<DomainException>(() => handler.HandleAsync(Order((keyboard, 2))));
+
+        await _cache.DidNotReceiveWithAnyArgs().RemoveAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task Handle_WhenTheSaveFails_RemovesNothing()
+    {
+        var keyboard = Keyboard();
+        var handler = CreateHandler(new FakeProductRepository(keyboard));
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new ConcurrencyException("lost the race")));
+
+        await Assert.ThrowsAsync<ConcurrencyException>(() => handler.HandleAsync(Order((keyboard, 1))));
+
+        await _cache.DidNotReceiveWithAnyArgs().RemoveAsync(default!, default);
     }
 }
