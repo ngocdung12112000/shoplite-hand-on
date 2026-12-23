@@ -46,15 +46,15 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 ### Step 2: `ICacheService` (test-first)
 
-- [ ] Add `ICacheService` to Application: get, set with a lifetime, remove.
-- [ ] Implement it in Infrastructure over `IDistributedCache`, with JSON serialization.
-- [ ] A Redis error must not break the request: log a warning and treat it as a cache miss. Test this with a fake cache that throws.
+- [x] Add `ICacheService` to Application: get, set with a lifetime, remove.
+- [x] Implement it in Infrastructure over `IDistributedCache`, with JSON serialization.
+- [x] A Redis error must not break the request: log a warning and treat it as a cache miss. Test this with a fake cache that throws.
 
 ### Step 3: Cached reads (test-first)
 
-- [ ] Move the two product reads into an Application class that uses `ICacheService` and `IProductRepository`.
-- [ ] `GET /products/{id}` cached for 5 minutes, `GET /products` for 1 minute. Do not cache "not found".
-- [ ] Test: a cache hit does **not** call the repository. Test: a miss reads once and stores the result.
+- [x] Move the two product reads into an Application class that uses `ICacheService` and `IProductRepository`.
+- [x] `GET /products/{id}` cached for 5 minutes, `GET /products` for 1 minute. Do not cache "not found". *(The class is done; the endpoints switch to it in Step 5, after invalidation exists, so they are never stale.)*
+- [x] Test: a cache hit does **not** call the repository. Test: a miss reads once and stores the result.
 
 ### Step 4: Invalidation (test-first)
 
