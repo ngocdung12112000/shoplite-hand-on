@@ -21,6 +21,8 @@ public sealed class ShopApiFactory : WebApplicationFactory<Program>
     // An in-memory SQLite database lives only as long as its connection, so keep this one open.
     private readonly SqliteConnection _database = new("Data Source=:memory:");
 
+    public bool DiscountEnabled { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         _database.Open();
@@ -31,6 +33,8 @@ public sealed class ShopApiFactory : WebApplicationFactory<Program>
         // Program.cs insists on these; neither is ever connected to.
         builder.UseSetting("ConnectionStrings:ShopDb", "Server=unused");
         builder.UseSetting("ConnectionStrings:Redis", "unused:6379");
+
+        builder.UseSetting("Discount:Enabled", DiscountEnabled.ToString());
 
         // Runs after the app's own registrations, so these replace them.
         builder.ConfigureTestServices(services =>

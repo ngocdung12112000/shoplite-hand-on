@@ -39,8 +39,8 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 ### Step 2: `PlaceOrder.feature`
 
-- [ ] Write three scenarios first: an order reduces stock; too large a quantity is rejected and stock is unchanged; the discount applies at 100 or more when the flag is on.
-- [ ] Add step definitions until they pass.
+- [x] Write three scenarios first: an order reduces stock; too large a quantity is rejected and stock is unchanged; the discount applies at 100 or more when the flag is on.
+- [x] Add step definitions until they pass.
 
 ### Step 3: Discount threshold outline
 
