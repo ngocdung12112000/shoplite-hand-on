@@ -54,18 +54,37 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 ### Step 5: Wrap up
 
-- [ ] `dotnet build`: 0 warnings, 0 errors. `dotnet test`: unit and acceptance tests green with Docker **stopped**.
-- [ ] Read the feature files as a non-developer would. Remove technical words.
-- [ ] In the main plan, set Day 6 to **Done** and tick its build checklist.
+- [x] `dotnet build`: 0 warnings, 0 errors. `dotnet test`: unit and acceptance tests green with Docker **stopped**.
+- [x] Read the feature files as a non-developer would. Remove technical words.
+- [x] In the main plan, set Day 6 to **Done** and tick its build checklist.
 - [ ] Post the daily update in the team channel.
 
 ---
 
 ## Check yourself
 
-1. What problem does BDD solve that unit tests do not?
-2. What are the three amigos, and when do they meet?
-3. When is a `Scenario Outline` better than separate scenarios?
-4. Why should a step say "the customer orders 2 keyboards" and not "POST /orders"?
-5. What can SQLite tests miss that SQL Server would catch?
-6. Acceptance tests or unit tests: how do you decide where a case goes?
+Cover the answers below and test yourself.
+
+### 1. What problem does BDD solve that unit tests do not?
+
+**Misunderstanding.** Unit tests show the code does what the developer meant. BDD makes business, dev and QA agree on examples first, written so all of them can read them.
+
+### 2. What are the three amigos, and when do they meet?
+
+Business (what is needed), developer (how to build it) and QA (what can go wrong). They meet **before** the work is built, to agree on examples.
+
+### 3. When is a `Scenario Outline` better than separate scenarios?
+
+When the **same behaviour** is checked with different values, like the discount at 99.99, 100 and 150. Use separate scenarios when the story differs.
+
+### 4. Why "the customer orders 2 keyboards" and not "POST /orders"?
+
+Non-developers can read it, and it survives a technical change: a new URL changes only the step code, not the scenario.
+
+### 5. What can SQLite tests miss that SQL Server would catch?
+
+`rowversion` conflicts (two orders at once), SQL Server migrations, and differences in types, `decimal` handling, collation and locking.
+
+### 6. Acceptance tests or unit tests?
+
+**Acceptance:** a few key behaviours the business cares about, through the whole API. **Unit:** all the edge cases and rules, because they are fast and point straight at the fault.

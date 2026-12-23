@@ -21,7 +21,7 @@ Week 1 covers the code: .NET, testing, data and cache. Week 2 covers how the tea
 | 3 | TDD | Order domain built test-first, 15+ unit tests green | Done (19 Dec) |
 | 4 | SQL Server and EF Core | Data in SQL Server via EF Core migrations, one transaction | Done (22 Dec) |
 | 5 | Redis | Cache-aside for products, invalidation on change | Done (23 Dec) |
-| 6 | BDD | 3 Gherkin scenarios for ordering, run in CI-ready tests | Not started |
+| 6 | BDD | 3 Gherkin scenarios for ordering, run in CI-ready tests | Done (23 Dec) |
 | 7 | Trunk-based development | Repo in Azure Repos, branch policies, discount behind a feature flag | Not started |
 | 8 | Azure fundamentals | Resource group with App Service, Azure SQL, Redis, Storage, Key Vault | Not started |
 | 9 | Azure Pipelines | YAML pipeline: build, test, deploy to App Service | Not started |
@@ -144,10 +144,10 @@ The stack matches what the project named: .NET 8, EF Core 8, xUnit, Reqnroll (th
 
 **Build:**
 
-- [ ] Write `PlaceOrder.feature` with 3 scenarios: order reduces stock; too much quantity is rejected; discount applies at 100 or more when the flag is on.
-- [ ] Add a `Scenario Outline` for the discount threshold (99.99, 100, 150).
-- [ ] Implement steps with `WebApplicationFactory`, SQLite in memory and an in-memory cache, so the tests need no Docker.
-- [ ] Add `CancelOrder.feature`: cancelling restores stock; cancelling twice fails. Write it first, then build the endpoint.
+- [x] Write `PlaceOrder.feature` with 3 scenarios: order reduces stock; too much quantity is rejected; discount applies at 100 or more when the flag is on.
+- [x] Add a `Scenario Outline` for the discount threshold (99.99, 100, 150).
+- [x] Implement steps with `WebApplicationFactory`, SQLite in memory and an in-memory cache, so the tests need no Docker.
+- [x] Add `CancelOrder.feature`: cancelling restores stock; cancelling twice fails. Write it first, then build the endpoint.
 
 **Done when:** `dotnet test` runs unit and acceptance tests together, all green, and a non-developer can read the feature files.
 
