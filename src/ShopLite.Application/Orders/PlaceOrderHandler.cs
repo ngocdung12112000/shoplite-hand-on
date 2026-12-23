@@ -14,8 +14,6 @@ public sealed class PlaceOrderHandler(
     IProductRepository products, IOrderRepository orders, IDiscountPolicy discountPolicy, IUnitOfWork unitOfWork,
     ICacheService cache)
 {
-    private ICacheService Cache { get; } = cache; // TODO(green): remove stale entries
-
     public async Task<Order> HandleAsync(PlaceOrderCommand command, CancellationToken cancellationToken = default)
     {
         // Two lines for the same product would each pass the stock check alone but not together.
@@ -50,6 +48,14 @@ public sealed class PlaceOrderHandler(
         order.Place(discountPolicy);
         await orders.AddAsync(order, cancellationToken);   // stages the order only
         await unitOfWork.SaveChangesAsync(cancellationToken); // one commit: order + stock changes
+
+        // Invalidate only AFTER the commit: removed earlier, a reader could cache the old stock again.
+        // CancellationToken.None, because the order is saved and a client that hangs up now must not
+        // leave stale entries behind. (A reader that loaded the old row just before the commit can still
+        // store it just after this; the entry's time to live limits how long that lasts.)
+        foreach (var (product, _) in stockChanges)
+            await cache.RemoveAsync(ProductCacheKeys.ById(product.Id), CancellationToken.None);
+        await cache.RemoveAsync(ProductCacheKeys.All, CancellationToken.None);
 
         return order;
     }

@@ -58,9 +58,9 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 ### Step 4: Invalidation (test-first)
 
-- [ ] After a product is created, remove the list entry.
-- [ ] After an order is saved, remove the list entry and each ordered product's entry.
-- [ ] Remove **after** `SaveChangesAsync`, never before. Test the order of the calls, and that a failed order removes nothing.
+- [x] After a product is created, remove the list entry.
+- [x] After an order is saved, remove the list entry and each ordered product's entry.
+- [x] Remove **after** `SaveChangesAsync`, never before. Test the order of the calls, and that a failed order removes nothing.
 
 ### Step 5: Wiring, health and Redis down
 

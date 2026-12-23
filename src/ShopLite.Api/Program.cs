@@ -3,11 +3,13 @@ using ShopLite.Api.ErrorHandling;
 using ShopLite.Api.Logging;
 using Microsoft.EntityFrameworkCore;
 using ShopLite.Application;
+using ShopLite.Application.Caching;
 using ShopLite.Application.Discounts;
 using ShopLite.Application.Orders;
 using ShopLite.Application.Products;
 using ShopLite.Domain.Orders;
 using ShopLite.Infrastructure;
+using ShopLite.Infrastructure.Caching;
 using ShopLite.Infrastructure.Orders;
 using ShopLite.Infrastructure.Persistence;
 using ShopLite.Infrastructure.Products;
@@ -58,6 +60,11 @@ builder.Services.AddScoped<IOrderRepository, EfOrderRepository>();
 builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 builder.Services.AddScoped<IDiscountPolicy, ThresholdDiscountPolicy>();
 builder.Services.AddScoped<PlaceOrderHandler>();
+builder.Services.AddScoped<CreateProductHandler>();
+
+// TEMPORARY until Step 5: an in-process cache, so the handlers can be resolved. Redis replaces it.
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddScoped<ICacheService, DistributedCacheService>();
 
 var app = builder.Build();
 
