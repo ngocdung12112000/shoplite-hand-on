@@ -44,7 +44,7 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 ### Step 3: Discount threshold outline
 
-- [ ] A `Scenario Outline` with `Examples` for subtotals 99.99, 100 and 150.
+- [x] A `Scenario Outline` with `Examples` for subtotals 99.99, 100 and 150.
 
 ### Step 4: `CancelOrder.feature`, written first
 

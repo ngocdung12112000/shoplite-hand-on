@@ -20,3 +20,16 @@ Feature: Placing an order
     When a customer orders 2 "Monitor"
     Then the order is accepted
     And the customer pays 108.00
+
+  Scenario Outline: The discount starts exactly at 100
+    Given the discount is switched on
+    And a "Desk" costs <price> and 5 are in stock
+    When a customer orders 1 "Desk"
+    Then the order is accepted
+    And the customer pays <paid>
+
+    Examples:
+      | price  | paid   |
+      | 99.99  | 99.99  |
+      | 100.00 | 90.00  |
+      | 150.00 | 135.00 |
