@@ -50,6 +50,7 @@ public static class OrderEndpoints
 
         group.MapPost("/", PlaceOrder).WithName("PlaceOrder").WithOpenApi();
         group.MapGet("/{id:guid}", GetOrder).WithName("GetOrder").WithOpenApi();
+        group.MapPost("/{id:guid}/cancel", CancelOrder).WithName("CancelOrder").WithOpenApi();
 
         return app;
     }
@@ -70,6 +71,16 @@ public static class OrderEndpoints
             order.Id, order.CustomerId, order.Total);
 
         return TypedResults.CreatedAtRoute(OrderResponse.From(order), "GetOrder", new { id = order.Id });
+    }
+
+    // Unknown order -> 404, already cancelled -> 400, lost a race -> 409 (all from GlobalExceptionHandler).
+    private static async Task<Ok<OrderResponse>> CancelOrder(
+        Guid id, CancelOrderHandler handler, ILoggerFactory loggerFactory, CancellationToken ct)
+    {
+        var order = await handler.HandleAsync(id, ct);
+
+        loggerFactory.CreateLogger(typeof(OrderEndpoints)).LogInformation("Order {OrderId} cancelled", order.Id);
+        return TypedResults.Ok(OrderResponse.From(order));
     }
 
     private static async Task<Results<Ok<OrderResponse>, NotFound>> GetOrder(

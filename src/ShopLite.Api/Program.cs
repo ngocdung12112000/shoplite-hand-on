@@ -67,6 +67,7 @@ builder.Services.AddScoped<IOrderRepository, EfOrderRepository>();
 builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 builder.Services.AddScoped<IDiscountPolicy, ThresholdDiscountPolicy>();
 builder.Services.AddScoped<PlaceOrderHandler>();
+builder.Services.AddScoped<CancelOrderHandler>();
 builder.Services.AddScoped<CreateProductHandler>();
 
 // Redis cache. Timeouts are short and commands fail at once while disconnected: a cache that is

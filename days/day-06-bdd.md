@@ -48,9 +48,9 @@ Tick each topic when you can explain it in your own words. The links are from me
 
 ### Step 4: `CancelOrder.feature`, written first
 
-- [ ] Scenarios: cancelling restores stock; cancelling twice fails. Run them and watch them fail.
-- [ ] Unit tests for a cancel handler, then the handler: tracked order, stock added back, one save, cache entries removed after it.
-- [ ] `POST /orders/{id}/cancel`: 200 on success, 404 unknown order, 400 already cancelled.
+- [x] Scenarios: cancelling restores stock; cancelling twice fails. Run them and watch them fail.
+- [x] Unit tests for a cancel handler, then the handler: tracked order, stock added back, one save, cache entries removed after it.
+- [x] `POST /orders/{id}/cancel`: 200 on success, 404 unknown order, 400 already cancelled.
 
 ### Step 5: Wrap up
 

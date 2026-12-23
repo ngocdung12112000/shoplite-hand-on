@@ -15,7 +15,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(order => order.CustomerId); // no setter, so it must be named to be mapped
 
         // Text instead of 0/1/2, so a person reading the table sees "Placed".
-        builder.Property(order => order.Status).HasConversion<string>().HasMaxLength(20);
+        // Also a concurrency token: EF adds "AND Status = @statusIRead" to the UPDATE. Of two requests
+        // cancelling the same order at once, the second matches 0 rows, so stock is returned only once.
+        builder.Property(order => order.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
         builder.Property(order => order.Discount).HasPrecision(18, 2);
 
         // Calculated from the lines and the discount. Storing them would let them disagree.
